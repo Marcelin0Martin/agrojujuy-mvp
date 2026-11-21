@@ -22,6 +22,8 @@ from .models import Productor, Profesional
 from application.tickets.models import TicketAsistencia
 from domain.rules import REGIONES_VALIDAS
 
+import calendar
+from collections import defaultdict
 
 from .models import CustomUser, Productor, Profesional, ConfiguracionSeguridad
 from .forms import (
@@ -529,6 +531,68 @@ class PanelAdminProfesionalesView(LoginRequiredMixin, TemplateView):
             })
 
         context['evolucion_mensual'] = evolucion_mensual
+        
+        ahora = timezone.localtime(timezone.now())
+        mes_actual_str = ahora.strftime('%Y-%m')
+
+        # Inicializamos estructura por mes YYYY-MM -> {dia: {'altas': 0, 'bajas': 0}}
+        profs_diario_raw = defaultdict(lambda: defaultdict(lambda: {'altas': 0, 'bajas': 0}))
+        for pr in Profesional.objects.all():
+            estado = (pr.estado_validacion or '').strip()
+            fecha_alta = getattr(pr, 'fecha_solicitud', None)
+            if fecha_alta:
+                dt_local = timezone.localtime(fecha_alta) if timezone.is_aware(fecha_alta) else fecha_alta
+                clave_mes = dt_local.strftime('%Y-%m')
+                if estado in ('Habilitado', 'Pendiente'):
+                    profs_diario_raw[clave_mes][dt_local.day]['altas'] += 1
+
+            if estado in ('Suspendido', 'Baja'):
+                fecha_baja = getattr(pr, 'fecha_baja', None) or getattr(pr, 'fecha_solicitud', None)
+                if fecha_baja:
+                    dt_baja = timezone.localtime(fecha_baja) if timezone.is_aware(fecha_baja) else fecha_baja
+                    clave_mes_baja = dt_baja.strftime('%Y-%m')
+                    profs_diario_raw[clave_mes_baja][dt_baja.day]['bajas'] += 1
+
+        prods_diario_raw = defaultdict(lambda: defaultdict(lambda: {'altas': 0, 'bajas': 0}))
+        for prod in Productor.objects.select_related('usuario').all():
+            activo = getattr(getattr(prod, 'usuario', None), 'is_active', True)
+            fecha_reg = getattr(prod, 'fecha_registro', None)
+            if activo and fecha_reg:
+                dt_local = timezone.localtime(fecha_reg) if timezone.is_aware(fecha_reg) else fecha_reg
+                clave_mes = dt_local.strftime('%Y-%m')
+                prods_diario_raw[clave_mes][dt_local.day]['altas'] += 1
+            elif not activo:
+                fecha_baja = getattr(prod, 'fecha_baja', None) or fecha_reg
+                if fecha_baja:
+                    dt_baja = timezone.localtime(fecha_baja) if timezone.is_aware(fecha_baja) else fecha_baja
+                    clave_mes_baja = dt_baja.strftime('%Y-%m')
+                    prods_diario_raw[clave_mes_baja][dt_baja.day]['bajas'] += 1
+
+        # Aseguramos que el mes actual siempre exista en el diccionario
+        _ = profs_diario_raw[mes_actual_str]
+        _ = prods_diario_raw[mes_actual_str]
+
+        def serializar_por_mes(raw_dict):
+            resultado = {}
+            for clave_mes, dias_map in raw_dict.items():
+                anio, mes = map(int, clave_mes.split('-'))
+                cant_dias = calendar.monthrange(anio, mes)[1]
+                resultado[clave_mes] = [
+                    {
+                        'dia': dia,
+                        'altas': dias_map[dia]['altas'],
+                        'bajas': dias_map[dia]['bajas'],
+                    }
+                    for dia in range(1, cant_dias + 1)
+                ]
+            return resultado
+
+        context['mes_actual_admin'] = mes_actual_str
+        context['altas_bajas_diarias_admin'] = {
+            'profesionales': serializar_por_mes(profs_diario_raw),
+            'productores': serializar_por_mes(prods_diario_raw),
+        }
+        
         return context
 
 

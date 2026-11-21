@@ -889,10 +889,510 @@ function initPasswordToggles() {
         dibujarSerieEnSvg(svgProf, 'profesionales', '#059669', '#065F46');
     }
 
+    function initGraficoRegionesAdmin() {
+        const dataEl = document.getElementById('metricas-regiones-admin');
+        const svg = document.getElementById('grafico-regiones-admin');
+        if (!dataEl || !svg) return;
+
+        let metricas = [];
+        try {
+            metricas = JSON.parse(dataEl.textContent);
+        } catch (e) {
+            return;
+        }
+        if (!Array.isArray(metricas) || metricas.length === 0) return;
+
+        const svgNS = 'http://www.w3.org/2000/svg';
+        while (svg.firstChild) {
+            svg.removeChild(svg.firstChild);
+        }
+
+        const width = 720;
+        const height = 310;
+        const padTop = 36;
+        const padBottom = 48;
+        const padLeft = 52;
+        const padRight = 24;
+        const plotW = width - padLeft - padRight;
+        const plotH = height - padTop - padBottom;
+        const baseY = padTop + plotH;
+
+        let maxVal = 0;
+        metricas.forEach(function (item) {
+            const p = Math.round(Number(item.productores) || 0);
+            const pr = Math.round(Number(item.profesionales) || 0);
+            if (p > maxVal) maxVal = p;
+            if (pr > maxVal) maxVal = pr;
+        });
+        const ticks = 5;
+        const rawMax = maxVal > 0 ? Math.ceil(maxVal) : ticks;
+        const yMax = Math.ceil(rawMax / ticks) * ticks;
+
+        function createSvgEl(tag, attrs) {
+            const el = document.createElementNS(svgNS, tag);
+            Object.keys(attrs).forEach(function (k) {
+                el.setAttribute(k, String(attrs[k]));
+            });
+            return el;
+        }
+
+        function crearTextoLegible(attrs, texto) {
+            const el = createSvgEl('text', Object.assign({
+                'paint-order': 'stroke',
+                stroke: '#FFFFFF',
+                'stroke-width': '3.5',
+                'stroke-linejoin': 'round'
+            }, attrs));
+            el.textContent = String(texto);
+            return el;
+        }
+
+        for (let t = 0; t <= ticks; t++) {
+            const ratio = t / ticks;
+            const yPos = baseY - ratio * plotH;
+            const valLabel = Math.round(yMax * ratio);
+
+            svg.appendChild(createSvgEl('line', {
+                x1: padLeft,
+                y1: yPos,
+                x2: width - padRight,
+                y2: yPos,
+                stroke: t === 0 ? '#94A39B' : '#E2E8F0',
+                'stroke-width': t === 0 ? '1.5' : '1',
+                'stroke-dasharray': t === 0 ? 'none' : '4 4'
+            }));
+
+            svg.appendChild(crearTextoLegible({
+                x: padLeft - 10,
+                y: yPos + 4.5,
+                'text-anchor': 'end',
+                'font-size': '12.5',
+                'font-weight': '800',
+                fill: '#475569'
+            }, valLabel));
+        }
+
+        const groupW = plotW / metricas.length;
+        const barW = Math.min(36, Math.max(18, groupW * 0.25));
+        const barGap = 8;
+
+        metricas.forEach(function (item, idx) {
+            const productores = Math.round(Number(item.productores) || 0);
+            const profesionales = Math.round(Number(item.profesionales) || 0);
+            const regionLabel = item.region || ('Región ' + (idx + 1));
+
+            const centerX = padLeft + groupW * idx + groupW / 2;
+            const xProd = centerX - barGap / 2 - barW;
+            const xProf = centerX + barGap / 2;
+
+            const hProd = (productores / yMax) * plotH;
+            const hProf = (profesionales / yMax) * plotH;
+
+            const yProd = baseY - hProd;
+            const yProf = baseY - hProf;
+
+            svg.appendChild(createSvgEl('rect', {
+                x: xProd,
+                y: yProd,
+                width: barW,
+                height: hProd,
+                rx: '5',
+                fill: '#D97706'
+            }));
+
+            svg.appendChild(crearTextoLegible({
+                x: xProd + barW / 2,
+                y: Math.max(padTop - 8, yProd - 7),
+                'text-anchor': 'middle',
+                'font-size': '13',
+                'font-weight': '800',
+                fill: '#78350F'
+            }, productores));
+
+            svg.appendChild(createSvgEl('rect', {
+                x: xProf,
+                y: yProf,
+                width: barW,
+                height: hProf,
+                rx: '5',
+                fill: '#059669'
+            }));
+
+            svg.appendChild(crearTextoLegible({
+                x: xProf + barW / 2,
+                y: Math.max(padTop - 8, yProf - 7),
+                'text-anchor': 'middle',
+                'font-size': '13',
+                'font-weight': '800',
+                fill: '#064E3B'
+            }, profesionales));
+
+            svg.appendChild(crearTextoLegible({
+                x: centerX,
+                y: baseY + 24,
+                'text-anchor': 'middle',
+                'font-size': '13',
+                'font-weight': '800',
+                fill: '#173F32'
+            }, regionLabel));
+        });
+    }
+
+    function initGraficoEvolucionMensual() {
+        const dataEl = document.getElementById('evolucion-mensual-admin');
+        const svgProd = document.getElementById('grafico-evolucion-productores');
+        const svgProf = document.getElementById('grafico-evolucion-profesionales');
+        if (!dataEl || (!svgProd && !svgProf)) return;
+
+        let datos = [];
+        try {
+            datos = JSON.parse(dataEl.textContent);
+        } catch (e) {
+            return;
+        }
+        if (!Array.isArray(datos) || datos.length === 0) return;
+
+        const svgNS = 'http://www.w3.org/2000/svg';
+
+        function createSvgEl(tag, attrs) {
+            const el = document.createElementNS(svgNS, tag);
+            Object.keys(attrs).forEach(function (k) {
+                el.setAttribute(k, String(attrs[k]));
+            });
+            return el;
+        }
+
+        function crearTextoLegible(attrs, texto) {
+            const el = createSvgEl('text', Object.assign({
+                'paint-order': 'stroke',
+                stroke: '#FFFFFF',
+                'stroke-width': '3.5',
+                'stroke-linejoin': 'round'
+            }, attrs));
+            el.textContent = String(texto);
+            return el;
+        }
+
+        function dibujarSerieEnSvg(svg, serieKey, strokeColor, labelColor) {
+            if (!svg) return;
+
+            while (svg.firstChild) {
+                svg.removeChild(svg.firstChild);
+            }
+
+            const width = 540;
+            const height = 270;
+            const padTop = 34;
+            const padBottom = 48;
+            const padLeft = 50;
+            const padRight = 34;
+            const plotW = width - padLeft - padRight;
+            const plotH = height - padTop - padBottom;
+            const baseY = padTop + plotH;
+
+            let maxVal = 0;
+            const valores = datos.map(function (d) {
+                const v = Math.round(Number(d[serieKey]) || 0);
+                if (v > maxVal) maxVal = v;
+                return v;
+            });
+
+            const ticks = 5;
+            const rawMax = maxVal > 0 ? Math.ceil(maxVal) : ticks;
+            const yMax = Math.ceil(rawMax / ticks) * ticks;
+
+            for (let t = 0; t <= ticks; t++) {
+                const ratio = t / ticks;
+                const yPos = baseY - ratio * plotH;
+                const valLabel = Math.round(yMax * ratio);
+
+                svg.appendChild(createSvgEl('line', {
+                    x1: padLeft,
+                    y1: yPos,
+                    x2: width - padRight,
+                    y2: yPos,
+                    stroke: t === 0 ? '#94A39B' : '#E2E8F0',
+                    'stroke-width': t === 0 ? '1.5' : '1',
+                    'stroke-dasharray': t === 0 ? 'none' : '4 4'
+                }));
+
+                svg.appendChild(crearTextoLegible({
+                    x: padLeft - 10,
+                    y: yPos + 4.5,
+                    'text-anchor': 'end',
+                    'font-size': '12.5',
+                    'font-weight': '800',
+                    fill: '#475569'
+                }, valLabel));
+            }
+
+            const count = datos.length;
+            const stepX = count > 1 ? plotW / (count - 1) : 0;
+
+            const coords = datos.map(function (d, idx) {
+                const val = valores[idx];
+                const xPos = count > 1 ? padLeft + stepX * idx : padLeft + plotW / 2;
+                const yPos = baseY - (val / yMax) * plotH;
+
+                svg.appendChild(createSvgEl('line', {
+                    x1: xPos,
+                    y1: padTop,
+                    x2: xPos,
+                    y2: baseY,
+                    stroke: '#F1F5F9',
+                    'stroke-width': '1'
+                }));
+
+                svg.appendChild(crearTextoLegible({
+                    x: xPos,
+                    y: baseY + 24,
+                    'text-anchor': 'middle',
+                    'font-size': '12.5',
+                    'font-weight': '800',
+                    fill: '#173F32'
+                }, d.mes || ('Mes ' + (idx + 1))));
+
+                return { x: xPos, y: yPos, val: val };
+            });
+
+            if (coords.length > 1) {
+                const pointsAttr = coords.map(function (pt) {
+                    return pt.x.toFixed(1) + ',' + pt.y.toFixed(1);
+                }).join(' ');
+
+                svg.appendChild(createSvgEl('polyline', {
+                    fill: 'none',
+                    points: pointsAttr,
+                    stroke: strokeColor,
+                    'stroke-width': '2.8',
+                    'stroke-linejoin': 'round',
+                    'stroke-linecap': 'round'
+                }));
+            }
+
+            coords.forEach(function (pt, idx) {
+                svg.appendChild(createSvgEl('circle', {
+                    cx: pt.x,
+                    cy: pt.y,
+                    r: '5',
+                    fill: strokeColor,
+                    stroke: '#FFFFFF',
+                    'stroke-width': '1.8'
+                }));
+
+                const esUltimo = idx === coords.length - 1;
+                const labelY = Math.max(padTop + 10, Math.min(baseY - 4, pt.y + 4.5));
+
+                svg.appendChild(crearTextoLegible({
+                    x: esUltimo ? pt.x - 9 : pt.x + 9,
+                    y: labelY,
+                    'text-anchor': esUltimo ? 'end' : 'start',
+                    'font-size': '13',
+                    'font-weight': '800',
+                    fill: labelColor
+                }, pt.val));
+            });
+        }
+
+        dibujarSerieEnSvg(svgProd, 'productores', '#D97706', '#78350F');
+        dibujarSerieEnSvg(svgProf, 'profesionales', '#059669', '#064E3B');
+    }
+
+    function initGraficosAltasBajasDiarias() {
+        const dataEl = document.getElementById('altas-bajas-diarias-admin');
+        const mesInput = document.getElementById('filtro-mes-altas-bajas');
+        const svgProf = document.getElementById('grafico-diario-profesionales');
+        const svgProd = document.getElementById('grafico-diario-productores');
+        if (!dataEl || !mesInput || (!svgProf && !svgProd)) return;
+
+        let payload = {};
+        try {
+            payload = JSON.parse(dataEl.textContent) || {};
+        } catch (e) {
+            return;
+        }
+
+        const svgNS = 'http://www.w3.org/2000/svg';
+
+        function createSvgEl(tag, attrs) {
+            const el = document.createElementNS(svgNS, tag);
+            Object.keys(attrs).forEach(function (k) {
+                el.setAttribute(k, String(attrs[k]));
+            });
+            return el;
+        }
+
+        function crearTextoLegible(attrs, texto) {
+            const el = createSvgEl('text', Object.assign({
+                'paint-order': 'stroke',
+                stroke: '#FFFFFF',
+                'stroke-width': '3',
+                'stroke-linejoin': 'round'
+            }, attrs));
+            el.textContent = String(texto);
+            return el;
+        }
+
+        function obtenerDiasMes(rolKey, mesClave) {
+            const porRol = (payload && payload[rolKey]) || {};
+            if (Array.isArray(porRol[mesClave]) && porRol[mesClave].length > 0) {
+                return porRol[mesClave];
+            }
+            const partes = String(mesClave || '').split('-');
+            if (partes.length === 2) {
+                const anio = parseInt(partes[0], 10);
+                const mes = parseInt(partes[1], 10);
+                if (!isNaN(anio) && !isNaN(mes) && mes >= 1 && mes <= 12) {
+                    const cantDias = new Date(anio, mes, 0).getDate();
+                    const vacios = [];
+                    for (let d = 1; d <= cantDias; d++) {
+                        vacios.push({ dia: d, altas: 0, bajas: 0 });
+                    }
+                    return vacios;
+                }
+            }
+            return [];
+        }
+
+        function dibujarBarrasDiarias(svg, dias) {
+            if (!svg || !Array.isArray(dias) || dias.length === 0) return;
+
+            while (svg.firstChild) {
+                svg.removeChild(svg.firstChild);
+            }
+
+            const width = 760;
+            const height = 275;
+            const padTop = 34;
+            const padBottom = 44;
+            const padLeft = 48;
+            const padRight = 18;
+            const plotW = width - padLeft - padRight;
+            const plotH = height - padTop - padBottom;
+            const baseY = padTop + plotH;
+
+            let maxVal = 0;
+            dias.forEach(function (item) {
+                const a = Math.round(Number(item.altas) || 0);
+                const b = Math.round(Number(item.bajas) || 0);
+                if (a > maxVal) maxVal = a;
+                if (b > maxVal) maxVal = b;
+            });
+
+            const ticks = 5;
+            const rawMax = maxVal > 0 ? Math.ceil(maxVal) : ticks;
+            const yMax = Math.ceil(rawMax / ticks) * ticks;
+
+            for (let t = 0; t <= ticks; t++) {
+                const ratio = t / ticks;
+                const yPos = baseY - ratio * plotH;
+                const valLabel = Math.round(yMax * ratio);
+
+                svg.appendChild(createSvgEl('line', {
+                    x1: padLeft,
+                    y1: yPos,
+                    x2: width - padRight,
+                    y2: yPos,
+                    stroke: t === 0 ? '#94A39B' : '#E2E8F0',
+                    'stroke-width': t === 0 ? '1.5' : '1',
+                    'stroke-dasharray': t === 0 ? 'none' : '4 4'
+                }));
+
+                svg.appendChild(crearTextoLegible({
+                    x: padLeft - 10,
+                    y: yPos + 4,
+                    'text-anchor': 'end',
+                    'font-size': '12',
+                    'font-weight': '800',
+                    fill: '#475569'
+                }, valLabel));
+            }
+
+            const count = dias.length;
+            const slotW = plotW / count;
+            const barGap = 2;
+            const barW = Math.max(4.5, Math.min(9.5, (slotW - 4 - barGap) / 2));
+
+            dias.forEach(function (item, idx) {
+                const diaNum = item.dia || (idx + 1);
+                const altas = Math.round(Number(item.altas) || 0);
+                const bajas = Math.round(Number(item.bajas) || 0);
+
+                const centerX = padLeft + slotW * idx + slotW / 2;
+                const xAlta = centerX - barGap / 2 - barW;
+                const xBaja = centerX + barGap / 2;
+
+                const hAlta = (altas / yMax) * plotH;
+                const hBaja = (bajas / yMax) * plotH;
+                const yAlta = baseY - hAlta;
+                const yBaja = baseY - hBaja;
+
+                svg.appendChild(createSvgEl('rect', {
+                    x: xAlta,
+                    y: yAlta,
+                    width: barW,
+                    height: hAlta,
+                    rx: '2',
+                    fill: '#059669'
+                }));
+
+                if (altas > 0) {
+                    svg.appendChild(crearTextoLegible({
+                        x: xAlta + barW / 2,
+                        y: Math.max(padTop - 8, yAlta - 5),
+                        'text-anchor': 'middle',
+                        'font-size': '11.5',
+                        'font-weight': '800',
+                        fill: '#064E3B'
+                    }, altas));
+                }
+
+                svg.appendChild(createSvgEl('rect', {
+                    x: xBaja,
+                    y: yBaja,
+                    width: barW,
+                    height: hBaja,
+                    rx: '2',
+                    fill: '#DC2626'
+                }));
+
+                if (bajas > 0) {
+                    svg.appendChild(crearTextoLegible({
+                        x: xBaja + barW / 2,
+                        y: Math.max(padTop - 8, yBaja - 5),
+                        'text-anchor': 'middle',
+                        'font-size': '11.5',
+                        'font-weight': '800',
+                        fill: '#7F1D1D'
+                    }, bajas));
+                }
+
+                svg.appendChild(crearTextoLegible({
+                    x: centerX,
+                    y: baseY + 22,
+                    'text-anchor': 'middle',
+                    'font-size': '11',
+                    'font-weight': '800',
+                    fill: '#173F32'
+                }, diaNum));
+            });
+        }
+
+        function actualizarGraficos() {
+            const mesSeleccionado = mesInput.value;
+            dibujarBarrasDiarias(svgProf, obtenerDiasMes('profesionales', mesSeleccionado));
+            dibujarBarrasDiarias(svgProd, obtenerDiasMes('productores', mesSeleccionado));
+        }
+
+        mesInput.addEventListener('change', actualizarGraficos);
+        actualizarGraficos();
+    }
+
     document.addEventListener('DOMContentLoaded', function () {
         initMapaJujuy();
         initGraficoRegionesAdmin();
         initGraficoEvolucionMensual();
+        initGraficosAltasBajasDiarias();
         renderLucideIcons();
         initPasswordToggles();
         initSearchFilters();

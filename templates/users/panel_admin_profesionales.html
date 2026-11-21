@@ -124,6 +124,92 @@
         {{ evolucion_mensual|json_script:"evolucion-mensual-admin" }}
     </section>
 
+    <!-- Métricas Diarias por Mes: Altas y Bajas de Profesionales y Productores -->
+    <section aria-label="Gráficos de barras de altas y bajas diarias por mes" style="margin-bottom: 1.5rem;">
+        <div class="card rounded-2xl shadow-sm p-5" style="background: #FFFFFF; margin-bottom: 1.15rem; border-left: 5px solid var(--color-primary);">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+                <div>
+                    <span class="badge badge-soft" style="margin-bottom: 0.35rem;">Control Diario por Mes</span>
+                    <h2 style="font-size: 1.2rem; font-weight: 800; color: var(--color-primary); margin: 0;">
+                        Altas y Bajas por Día en un Mes Determinado
+                    </h2>
+                    <p style="font-size: 0.88rem; color: var(--color-text-muted); margin: 0.25rem 0 0 0;">
+                        Seleccioná un mes para inspeccionar el movimiento diario de profesionales y productores.
+                    </p>
+                </div>
+
+                <div style="display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap;">
+                    <div style="display: flex; gap: 0.9rem; align-items: center; font-size: 0.85rem; font-weight: 700; color: var(--color-primary);">
+                        <span style="display: inline-flex; align-items: center; gap: 0.35rem;">
+                            <span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 3px; background: #059669; display: inline-block;"></span>
+                            <span>Altas</span>
+                        </span>
+                        <span style="display: inline-flex; align-items: center; gap: 0.35rem;">
+                            <span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 3px; background: #DC2626; display: inline-block;"></span>
+                            <span>Bajas</span>
+                        </span>
+                    </div>
+
+                    <label for="filtro-mes-altas-bajas" style="display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.86rem; font-weight: 700; color: var(--color-primary);">
+                        <span>Mes:</span>
+                        <input type="month"
+                               id="filtro-mes-altas-bajas"
+                               value="{{ mes_actual_admin }}"
+                               style="padding: 0.4rem 0.65rem; border: 1px solid #CBD5E1; border-radius: 8px; font-size: 0.88rem; font-weight: 600; color: var(--color-primary); background: #FFFFFF;">
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 1.25rem;">
+            <!-- Gráfico 1: Profesionales por Día en el Mes -->
+            <article class="card rounded-2xl shadow-sm p-6" style="background: #FFFFFF; margin-bottom: 0; border-top: 5px solid #059669;">
+                <div style="margin-bottom: 1rem;">
+                    <span class="badge badge-success" style="margin-bottom: 0.35rem;">Profesionales</span>
+                    <h3 style="font-size: 1.12rem; font-weight: 800; color: var(--color-primary); margin: 0;">
+                        Altas y Bajas Diarias — Profesionales
+                    </h3>
+                    <p style="font-size: 0.86rem; color: var(--color-text-muted); margin: 0.25rem 0 0 0;">
+                        Cantidad por día del mes seleccionado.
+                    </p>
+                </div>
+
+                <div style="width: 100%; overflow-x: auto;">
+                    <svg id="grafico-diario-profesionales"
+                         viewBox="0 0 760 265"
+                         role="img"
+                         aria-label="Gráfico de barras de altas y bajas diarias de profesionales en el mes seleccionado"
+                         style="width: 100%; min-width: 520px; max-height: 275px; display: block;">
+                    </svg>
+                </div>
+            </article>
+
+            <!-- Gráfico 2: Productores por Día en el Mes -->
+            <article class="card rounded-2xl shadow-sm p-6" style="background: #FFFFFF; margin-bottom: 0; border-top: 5px solid #D97706;">
+                <div style="margin-bottom: 1rem;">
+                    <span class="badge badge-warning" style="margin-bottom: 0.35rem;">Productores</span>
+                    <h3 style="font-size: 1.12rem; font-weight: 800; color: var(--color-primary); margin: 0;">
+                        Altas y Bajas Diarias — Productores
+                    </h3>
+                    <p style="font-size: 0.86rem; color: var(--color-text-muted); margin: 0.25rem 0 0 0;">
+                        Cantidad por día del mes seleccionado.
+                    </p>
+                </div>
+
+                <div style="width: 100%; overflow-x: auto;">
+                    <svg id="grafico-diario-productores"
+                         viewBox="0 0 760 265"
+                         role="img"
+                         aria-label="Gráfico de barras de altas y bajas diarias de productores en el mes seleccionado"
+                         style="width: 100%; min-width: 520px; max-height: 275px; display: block;">
+                    </svg>
+                </div>
+            </article>
+        </div>
+
+        {{ altas_bajas_diarias_admin|json_script:"altas-bajas-diarias-admin" }}
+    </section>
+
     <!-- Filtros por Estado y Buscador de Profesionales -->
     <section class="card rounded-2xl shadow-sm p-6" aria-label="Filtros y búsqueda de profesionales" style="margin-bottom: 1.5rem;">
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
