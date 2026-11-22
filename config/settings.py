@@ -1,13 +1,45 @@
 import os
 from pathlib import Path
 
+try:
+    from dotenv import load_dotenv
+except ImportError:
+    load_dotenv = None
+
+try:
+    import dj_database_url
+except ImportError:
+    dj_database_url = None
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'agrojujuy-secret-key-production-mvp-2026-secure')
+if load_dotenv is not None:
+    load_dotenv(BASE_DIR / '.env')
 
-DEBUG = os.environ.get('DJANGO_DEBUG', 'True') == 'True'
+# Seguridad y entorno (valores por defecto seguros para desarrollo local)
+SECRET_KEY = os.environ.get(
+    'SECRET_KEY',
+    os.environ.get('DJANGO_SECRET_KEY', 'agrojujuy-secret-key-production-mvp-2026-secure')
+)
 
-ALLOWED_HOSTS = ['*']
+DEBUG = os.environ.get(
+    'DEBUG',
+    os.environ.get('DJANGO_DEBUG', 'True')
+).strip().lower() in ('true', '1', 'yes', 'on')
+
+# Configuración de ALLOWED_HOSTS para local y Render
+ALLOWED_HOSTS = ['localhost', '127.0.0.1', 'testserver']
+
+RENDER_EXTERNAL_HOSTNAME = os.environ.get('RENDER_EXTERNAL_HOSTNAME')
+if RENDER_EXTERNAL_HOSTNAME:
+    ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
+
+EXTRA_ALLOWED_HOSTS = os.environ.get('ALLOWED_HOSTS', '')
+if EXTRA_ALLOWED_HOSTS:
+    for host in EXTRA_ALLOWED_HOSTS.split(','):
+        host_clean = host.strip()
+        if host_clean and host_clean not in ALLOWED_HOSTS:
+            ALLOWED_HOSTS.append(host_clean)
 
 # Application definition
 INSTALLED_APPS = [
@@ -26,6 +58,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'config.middleware.IsolatedSessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -55,25 +88,22 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'config.wsgi.application'
 
-# Database
-DB_ENGINE = os.environ.get('DB_ENGINE', 'sqlite')
+# Database: PostgreSQL en Neon (vía DATABASE_URL) con fallback automático a SQLite local (db.sqlite3)
+DATABASE_URL = os.environ.get('DATABASE_URL', '').strip()
 
-if DB_ENGINE == 'postgresql':
+if DATABASE_URL and dj_database_url is not None:
     DATABASES = {
-        'default': {
-            'ENGINE': 'django.db.backends.postgresql',
-            'NAME': os.environ.get('DB_NAME', 'agrojujuy_db'),
-            'USER': os.environ.get('DB_USER', 'postgres'),
-            'PASSWORD': os.environ.get('DB_PASSWORD', 'postgres'),
-            'HOST': os.environ.get('DB_HOST', 'localhost'),
-            'PORT': os.environ.get('DB_PORT', '5432'),
-        }
+        'default': dj_database_url.config(
+            default=DATABASE_URL,
+            conn_max_age=600,
+            ssl_require=True,
+        )
     }
 else:
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.sqlite3',
-            'NAME': BASE_DIR / 'agrojujuy_db.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
         }
     }
 
@@ -97,6 +127,7 @@ CACHES = {
         }
     }
 }
+
 # Configuración de Aislamiento de Sesiones (/admin/ separado de la web principal)
 SESSION_COOKIE_NAME = 'agrojujuy_web_sessionid'
 SESSION_COOKIE_PATH = '/'
@@ -130,9 +161,19 @@ TIME_ZONE = 'America/Argentina/Jujuy'
 USE_I18N = True
 USE_TZ = True
 
+# Archivos estáticos y WhiteNoise (compatible con Django 5/6)
 STATIC_URL = '/static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
+
+STORAGES = {
+    'default': {
+        'BACKEND': 'django.core.files.storage.FileSystemStorage',
+    },
+    'staticfiles': {
+        'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage',
+    },
+}
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
