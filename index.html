@@ -1,0 +1,2159 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgroJujuy — Presentación Final Grupo 4 (FI-UNJu)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <style>
+    :root {
+      --bg-light: #FBFBF9;
+      --bg-dark: #0F291E;
+      --bg-card: #FFFFFF;
+      --bg-soft: #F2F5F1;
+      --green-inst: #14532D;
+      --green-mid: #166534;
+      --green-emerald: #059669;
+      --amber-inst: #C2410C;
+      --amber-warm: #D97706;
+      --amber-soft: #FEF3C7;
+      --text-main: #111C16;
+      --text-body: #293830;
+      --text-subtle-light: #78716C;
+      --text-subtle-dark: #A8A29E;
+      --border-soft: #E4E8E2;
+      --shadow-card: 0 10px 30px -8px rgba(15, 41, 30, 0.07), 0 2px 8px -2px rgba(15, 41, 30, 0.04);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #08150F;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    /* Contenedor centrado con escalado automático 16:9 (1600x900) */
+    .viewport {
+      width: 100vw;
+      height: 100vh;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .deck-stage {
+      width: 1600px;
+      height: 900px;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform-origin: center center;
+      overflow: hidden;
+      box-sizing: border-box;
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Diapositiva individual */
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: 1600px;
+      height: 900px;
+      max-width: 1600px;
+      max-height: 900px;
+      padding: 68px 80px 64px 80px;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background-color: var(--bg-light);
+      color: var(--text-main);
+      overflow: hidden;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(10px);
+      transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  visibility 0.28s;
+    }
+
+    .slide.active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+      z-index: 2;
+    }
+
+    .slide.slide-dark {
+      background: radial-gradient(circle at 82% 18%, #163E2D 0%, var(--bg-dark) 62%);
+      color: #FFFFFF;
+    }
+
+    /* Etiqueta discreta superior izquierda (OBLIGATORIA) */
+    .block-tag {
+      position: absolute;
+      top: 26px;
+      left: 80px;
+      font-size: 13.5px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      color: var(--text-subtle-light);
+      pointer-events: none;
+    }
+
+    .slide-dark .block-tag {
+      color: var(--text-subtle-dark);
+    }
+
+    /* Referencia discreta del tema del libreto inferior izquierda (OBLIGATORIA) */
+    .theme-footer {
+      position: absolute;
+      bottom: 24px;
+      left: 80px;
+      right: 260px;
+      font-size: 12.5px;
+      font-weight: 400;
+      color: var(--text-subtle-light);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      pointer-events: none;
+    }
+
+    .slide-dark .theme-footer {
+      color: var(--text-subtle-dark);
+    }
+
+    /* Cabecera de diapositiva */
+    .slide-header {
+      margin-bottom: 24px;
+    }
+
+    .slide-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--amber-inst);
+      margin-bottom: 8px;
+    }
+
+    .slide-title {
+      font-size: 44px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.12;
+      color: var(--green-inst);
+    }
+
+    .slide-subtitle {
+      font-size: 21px;
+      font-weight: 500;
+      color: var(--text-body);
+      margin-top: 8px;
+    }
+
+    /* Cuerpo principal de diapositiva */
+    .slide-body {
+      flex: 1;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      min-height: 0;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    /* Grids y Tarjetas Keynote */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 28px;
+      width: 100%;
+      max-width: 100%;
+      box-sizing: border-box;
+      align-items: stretch;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+      width: 100%;
+      max-width: 100%;
+      box-sizing: border-box;
+      align-items: stretch;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 20px;
+      width: 100%;
+      max-width: 100%;
+      box-sizing: border-box;
+      align-items: stretch;
+    }
+
+    .k-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 22px;
+      padding: 26px 28px;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
+      overflow-wrap: break-word;
+      word-break: break-word;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .k-card-green {
+      border-top: 6px solid var(--green-inst);
+    }
+
+    .k-card-amber {
+      border-top: 6px solid var(--amber-inst);
+    }
+
+    .k-card-emerald {
+      border-top: 6px solid var(--green-emerald);
+    }
+
+    .k-card h3 {
+      font-size: 25px;
+      font-weight: 800;
+      color: var(--green-inst);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      line-height: 1.2;
+    }
+
+    .k-card p, .k-list li {
+      font-size: 20.5px;
+      line-height: 1.45;
+      color: var(--text-body);
+      font-weight: 500;
+    }
+
+    .k-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      width: 100%;
+      max-width: 100%;
+    }
+
+    .k-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+    }
+
+    .k-list li > span:last-child {
+      flex: 1;
+      min-width: 0;
+      overflow-wrap: break-word;
+    }
+
+    .icon-badge {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: var(--bg-soft);
+      color: var(--green-inst);
+    }
+
+    .icon-badge-amber {
+      background: var(--amber-soft);
+      color: var(--amber-inst);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .pill-green {
+      background: #DCFCE7;
+      color: #14532D;
+    }
+
+    .pill-amber {
+      background: #FFEDD5;
+      color: #9A3412;
+    }
+
+    .pill-dark {
+      background: rgba(255, 255, 255, 0.12);
+      color: #FDE68A;
+      border: 1px solid rgba(253, 230, 138, 0.3);
+    }
+
+    /* Tabla limpia para Casos de Uso */
+    .k-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0 8px;
+    }
+
+    .k-table th {
+      text-align: left;
+      padding: 10px 18px;
+      font-size: 15px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-subtle-light);
+    }
+
+    .k-table td {
+      background: #FFFFFF;
+      padding: 13px 18px;
+      font-size: 19px;
+      font-weight: 600;
+      color: var(--text-body);
+      border-top: 1px solid var(--border-soft);
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .k-table td:first-child {
+      border-left: 5px solid var(--green-inst);
+      border-top-left-radius: 12px;
+      border-bottom-left-radius: 12px;
+      font-weight: 800;
+      color: var(--green-inst);
+      width: 110px;
+    }
+
+    .k-table td:last-child {
+      border-right: 1px solid var(--border-soft);
+      border-top-right-radius: 12px;
+      border-bottom-right-radius: 12px;
+    }
+
+    /* Controles discretos esquina inferior derecha */
+    .deck-controls {
+      position: absolute;
+      bottom: 18px;
+      right: 80px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .ctrl-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid rgba(120, 113, 108, 0.3);
+      background: rgba(255, 255, 255, 0.75);
+      color: #44403C;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 700;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .ctrl-btn:hover {
+      background: var(--green-inst);
+      color: #FFFFFF;
+      border-color: var(--green-inst);
+    }
+
+    .slide-counter {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #78716C;
+      min-width: 54px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .deck-stage.on-dark .ctrl-btn {
+      background: rgba(255, 255, 255, 0.1);
+      color: #E7E5E4;
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .deck-stage.on-dark .ctrl-btn:hover {
+      background: var(--amber-inst);
+      color: #FFFFFF;
+    }
+
+    .deck-stage.on-dark .slide-counter {
+      color: #A8A29E;
+    }
+
+    /* Indicador discreto de control remoto conectado */
+    .ctrl-btn.remote-connected {
+      border-color: #059669;
+      color: #059669;
+      background: #ECFDF5;
+    }
+
+    .deck-stage.on-dark .ctrl-btn.remote-connected {
+      border-color: #34D399;
+      color: #6EE7B7;
+      background: rgba(5, 150, 105, 0.25);
+    }
+
+    /* Modal de vinculación Control Remoto (Modo PC) */
+    .remote-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(8, 21, 15, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .remote-modal-backdrop.open {
+      display: flex;
+    }
+
+    .remote-modal {
+      width: 100%;
+      max-width: 420px;
+      background: #FFFFFF;
+      color: var(--text-main);
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.45);
+      border: 1.5px solid var(--border-soft);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      user-select: text;
+    }
+
+    .remote-modal-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--green-inst);
+    }
+
+    .remote-modal-sub {
+      font-size: 13.5px;
+      color: var(--text-subtle-light);
+      line-height: 1.4;
+    }
+
+    .remote-qr-box {
+      width: 244px;
+      height: 244px;
+      padding: 12px;
+      border-radius: 18px;
+      background: #FFFFFF;
+      border: 2px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .remote-qr-box img {
+      width: 220px;
+      height: 220px;
+      display: block;
+      border-radius: 8px;
+    }
+
+    .remote-status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      background: #FEF3C7;
+      color: #92400E;
+    }
+
+    .remote-status-badge.connected {
+      background: #DCFCE7;
+      color: #14532D;
+    }
+
+    .remote-status-badge.error {
+      background: #FEE2E2;
+      color: #991B1B;
+    }
+
+    .remote-modal-actions {
+      width: 100%;
+      display: flex;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .remote-btn {
+      flex: 1;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1.5px solid transparent;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    }
+
+    .remote-btn:active {
+      transform: scale(0.98);
+    }
+
+    .remote-btn-primary {
+      background: var(--green-inst);
+      color: #FFFFFF;
+    }
+
+    .remote-btn-primary:hover {
+      background: var(--green-mid);
+    }
+
+    .remote-btn-secondary {
+      background: var(--bg-soft);
+      color: var(--text-main);
+      border-color: var(--border-soft);
+    }
+
+    .remote-btn-secondary:hover {
+      background: #E5ECE3;
+    }
+
+    /* Interfaz Control Remoto en Celular (?remote=<ID>) */
+    body.is-remote {
+      background-color: var(--bg-dark);
+      overflow: hidden;
+      touch-action: manipulation;
+      overscroll-behavior: none;
+    }
+
+    body.is-remote .viewport,
+    body.is-remote .remote-modal-backdrop {
+      display: none !important;
+    }
+
+    .remote-screen {
+      display: none;
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      background: radial-gradient(circle at 50% 0%, #163E2D 0%, var(--bg-dark) 68%);
+      color: #FFFFFF;
+      padding: max(20px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom)) 20px;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: stretch;
+      gap: 18px;
+      overflow: hidden;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body.is-remote .remote-screen {
+      display: flex;
+    }
+
+    .remote-top {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      text-align: center;
+    }
+
+    .remote-brand {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #A7F3D0;
+      opacity: 0.9;
+    }
+
+    .remote-conn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #FDE68A;
+    }
+
+    .remote-conn-pill.connected {
+      background: rgba(5, 150, 105, 0.28);
+      border-color: rgba(110, 231, 183, 0.45);
+      color: #A7F3D0;
+    }
+
+    .remote-conn-pill.disconnected {
+      background: rgba(220, 38, 38, 0.25);
+      border-color: rgba(252, 165, 165, 0.45);
+      color: #FECACA;
+    }
+
+    .remote-counter-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 0;
+    }
+
+    .remote-counter-label {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #A8A29E;
+      margin-bottom: 4px;
+    }
+
+    .remote-counter-value {
+      font-size: clamp(52px, 14vw, 76px);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      color: #FFFFFF;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .remote-controls-pad {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-height: 0;
+    }
+
+    .remote-touch-btn {
+      width: 100%;
+      border: none;
+      border-radius: 26px;
+      font-family: inherit;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 0.08s ease, filter 0.12s ease, opacity 0.15s ease;
+    }
+
+    .remote-touch-btn:active {
+      transform: scale(0.97);
+      filter: brightness(0.94);
+    }
+
+    .remote-touch-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .remote-touch-next {
+      flex: 2.2;
+      background: linear-gradient(180deg, #10B981 0%, #059669 100%);
+      color: #FFFFFF;
+      font-size: clamp(28px, 7.5vw, 38px);
+      box-shadow: 0 16px 36px rgba(5, 150, 105, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+
+    .remote-touch-prev {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--bg-dark);
+      font-size: clamp(21px, 5.5vw, 26px);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+    }
+  </style>
+</head>
+<body>
+  <div class="viewport">
+    <div class="deck-stage on-dark" id="deck-stage">
+
+      <!-- ==================================================================
+           DIAPOSITIVA 1 — PORTADA (Ulises 1/2) — FONDO OSCURO #0F291E
+           ================================================================== -->
+      <section class="slide slide-dark active" data-dark="true">
+        <div class="block-tag">Bloque 1: Propuesta de Valor, Relevamiento y Gestión</div>
+
+        <div class="slide-body" style="justify-content: center; gap: 34px;">
+          <div style="display: flex; align-items: center; gap: 16px;">
+            <span class="pill pill-dark">Trabajo de Campo Interdisciplinario &bull; Grupo 4</span>
+            <span class="pill" style="background: rgba(5, 150, 105, 0.25); color: #6EE7B7; border: 1px solid rgba(110, 231, 183, 0.35);">MVP 2026</span>
+          </div>
+
+          <div>
+            <div style="display: flex; align-items: center; gap: 22px; margin-bottom: 18px;">
+              <div style="width: 78px; height: 78px; border-radius: 22px; background: linear-gradient(135deg, #059669, #14532D); display: flex; align-items: center; justify-content: center; box-shadow: 0 12px 30px rgba(5, 150, 105, 0.35);">
+                <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/></svg>
+              </div>
+              <h1 style="font-size: 82px; font-weight: 900; letter-spacing: -0.035em; color: #FFFFFF; line-height: 1;">
+                AgroJujuy
+              </h1>
+            </div>
+            <p style="font-size: 34px; font-weight: 600; color: #D6E4DC; max-width: 1180px; line-height: 1.3;">
+              Portal de Vinculación Laboral e Intercambio Técnico Agrario
+            </p>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; width: 100%; max-width: 100%; box-sizing: border-box; margin-top: 12px;">
+            <div style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14); border-radius: 18px; padding: 22px 24px;">
+              <div style="font-size: 13px; font-weight: 800; color: #FDBA74; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px;">Ingeniería Industrial</div>
+              <div style="font-size: 19px; font-weight: 600; color: #FFFFFF;">Selene Andrade &bull; Ulises Cayón &bull; Raúl Morales</div>
+            </div>
+            <div style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14); border-radius: 18px; padding: 22px 24px;">
+              <div style="font-size: 13px; font-weight: 800; color: #6EE7B7; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px;">Ingeniería Informática</div>
+              <div style="font-size: 19px; font-weight: 600; color: #FFFFFF;">Pablo Choque &bull; Jonatan Perez Apumaita &bull; Luis Salva Solano &bull; José Ventura</div>
+            </div>
+            <div style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14); border-radius: 18px; padding: 22px 24px;">
+              <div style="font-size: 13px; font-weight: 800; color: #FDE68A; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px;">Licenciatura en Sistemas</div>
+              <div style="font-size: 19px; font-weight: 600; color: #FFFFFF;">Nicolás Daniel Taritolay</div>
+              <div style="font-size: 15px; color: #A8A29E; margin-top: 4px;">Facultad de Ingeniería — UNJu (2026)</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="theme-footer">Tema: Introducción, justificación de mercado y relevamiento en campo con referentes reales.</div>
+      </section>
+
+      <!-- ==================================================================
+           DIAPOSITIVA 2 — LA BRECHA DEL AGRO JUJEÑO (Ulises 2/2)
+           ================================================================== -->
+      <section class="slide">
+        <div class="block-tag">Bloque 1: Propuesta de Valor, Relevamiento y Gestión</div>
+
+        <div class="slide-header">
+          <div class="slide-eyebrow">Diagnóstico Territorial en Jujuy</div>
+          <h2 class="slide-title">La Brecha del Agro Jujeño y Validación en Campo</h2>
+        </div>
+
+        <div class="slide-body" style="gap: 28px;">
+          <div class="grid-3">
+            <div class="k-card k-card-amber">
+              <div>
+                <div class="icon-badge icon-badge-amber" style="margin-bottom: 16px;">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
+                </div>
+                <h3>Productores sin Asistencia</h3>
+                <p>Pequeños y medianos productores en <strong>Puna, Quebrada, Valles y Yungas</strong> trabajan de forma empírica y sufren pérdidas por plagas o fallas de riego.</p>
+              </div>
+            </div>
+
+            <div class="k-card k-card-green">
+              <div>
+                <div class="icon-badge" style="margin-bottom: 16px;">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+                </div>
+                <h3>Egresados sin Visibilidad</h3>
+                <p>Nuevos Ingenieros Agrónomos (FCA-UNJu) enfrentan barreras de inserción privada por depender únicamente del <strong>«boca a boca»</strong>.</p>
+              </div>
+            </div>
+
+            <div class="k-card k-card-amber">
+              <div>
+                <div class="icon-badge icon-badge-amber" style="margin-bottom: 16px;">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+                </div>
+                <h3>Padrón CIAPAJ en Excel</h3>
+                <p>El Colegio Profesional gestiona matrículas en <strong>planillas estáticas de Excel</strong>, sin buscador público por especialidad ni cobertura activa.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="k-card" style="background: var(--bg-soft); border-left: 6px solid var(--green-inst); padding: 22px 28px;">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 24px;">
+              <div>
+                <span class="pill pill-green" style="margin-bottom: 6px;">Relevamiento Real en Territorio</span>
+                <p style="font-size: 21px; font-weight: 700; color: var(--green-inst);">
+                  Problemática validada en entrevistas con referentes institucionales y productivas:
+                </p>
+              </div>
+              <div style="display: flex; gap: 20px;">
+                <div style="background: #FFFFFF; padding: 14px 20px; border-radius: 14px; border: 1px solid var(--border-soft);">
+                  <strong style="font-size: 19px; color: var(--green-inst); display: block;">Ing. Agr. Carla Arjona</strong>
+                  <span style="font-size: 16px; color: var(--text-subtle-light);">Coordinadora FCA-UNJu &amp; Comisión Noveles CIAPAJ</span>
+                </div>
+                <div style="background: #FFFFFF; padding: 14px 20px; border-radius: 14px; border: 1px solid var(--border-soft);">
+                  <strong style="font-size: 19px; color: var(--green-inst); display: block;">Ing. Agr. Paula Ibáñez</strong>
+                  <span style="font-size: 16px; color: var(--text-subtle-light);">Productora local y Docente Esc. Agrotécnica N.° 5</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="theme-footer">Tema: Introducción, justificación de mercado y relevamiento en campo con referentes reales.</div>
+      </section>
+
+      <!-- ==================================================================
+           DIAPOSITIVA 3 — OBJETIVO GENERAL Y PROPUESTA (Selene P1 1/2)
+           ================================================================== -->
+      <section class="slide">
+        <div class="block-tag">Bloque 1: Propuesta de Valor, Relevamiento y Gestión</div>
+
+        <div class="slide-header">
+          <div class="slide-eyebrow">Propuesta de Valor</div>
+          <h2 class="slide-title">Objetivo General y Los 4 Pilares del MVP</h2>
+        </div>
+
+        <div class="slide-body" style="gap: 28px;">
+          <div class="k-card" style="background: linear-gradient(135deg, #14532D 0%, #0F291E 100%); color: #FFFFFF; padding: 30px 36px; flex-direction: row; align-items: center; gap: 32px;">
+            <div style="background: rgba(255,255,255,0.12); border: 2px solid #FDBA74; border-radius: 20px; padding: 18px 26px; text-align: center; flex-shrink: 0;">
+              <div style="font-size: 46px; font-weight: 900; color: #FDBA74; line-height: 1;">5</div>
+              <div style="font-size: 16px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: #FFFFFF; margin-top: 4px;">Semanas</div>
+            </div>
+            <div>
+              <span class="pill pill-dark" style="margin-bottom: 8px;">Objetivo General</span>
+              <p style="font-size: 25px; font-weight: 600; color: #FFFFFF; line-height: 1.35;">
+                Conectar de forma rápida y segura a productores locales con ingenieros agrónomos habilitados por <strong>CIAPAJ</strong>, agilizando la asistencia técnica en las 4 regiones de Jujuy.
+              </p>
+            </div>
+          </div>
+
+          <div class="grid-4">
+            <div class="k-card k-card-green">
+              <div>
+                <span class="pill pill-green" style="margin-bottom: 12px;">Pilar 1</span>
+                <h3>Directorio CIAPAJ</h3>
+                <p>Buscador público por región y especialidad con vitrina digital verificada.</p>
+              </div>
+            </div>
+
+            <div class="k-card k-card-emerald">
+              <div>
+                <span class="pill pill-green" style="margin-bottom: 12px;">Pilar 2</span>
+                <h3>Solicitudes y Chat</h3>
+                <p>Pedidos dirigidos o abiertos con canal privado <strong>1 a 1</strong> para coordinar.</p>
+              </div>
+            </div>
+
+            <div class="k-card k-card-amber">
+              <div>
+                <span class="pill pill-amber" style="margin-bottom: 12px;">Pilar 3</span>
+                <h3>Foro Comunitario</h3>
+                <p>Muro abierto de consultas técnicas con buscador y respuestas anidadas.</p>
+              </div>
+            </div>
+
+            <div class="k-card k-card-green">
+              <div>
+                <span class="pill pill-amber" style="margin-bottom: 12px;">Pilar 4</span>
+                <h3>Tablero Gerencial</h3>
+                <p>Panel institucional para auditar matrículas y analizar KPIs por región.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="theme-footer">Tema: Objetivo general, objetivos específicos, propuesta de valor y alcance funcional del MVP.</div>
+      </section>
+
+      <!-- ==================================================================
+           DIAPOSITIVA 4 — ALCANCE FUNCIONAL (Selene P1 2/2)
+           ================================================================== -->
+      <section class="slide">
+        <div class="block-tag">Bloque 1: Propuesta de Valor, Relevamiento y Gestión</div>
+
+        <div class="slide-header">
+          <div class="slide-eyebrow">Frontera del Producto Mínimo Viable</div>
+          <h2 class="slide-title">Alcance Funcional: Qué Incluye y Qué No Incluye</h2>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-2">
+            <div class="k-card k-card-emerald" style="background: #FFFFFF;">
+              <div>
+                <span class="pill pill-green" style="margin-bottom: 14px;">✔ Dentro del Alcance del MVP</span>
+                <h3 style="font-size: 28px; margin-bottom: 18px;">Qué SÍ hace AgroJujuy</h3>
+                <ul class="k-list">
+                  <li><span>✅</span> <span><strong>Buscador geográfico</strong> por región (Puna, Quebrada, Valles, Yungas) y especialidad.</span></li>
+                  <li><span>✅</span> <span><strong>Validación institucional</strong> de matrículas provinciales CIAPAJ y registro RENSPA.</span></li>
+                  <li><span>✅</span> <span><strong>Solicitudes dirigidas y abiertas</strong> con asignación exclusiva y <strong>chat privado 1 a 1</strong>.</span></li>
+                  <li><span>✅</span> <span><strong>Foro comunitario</strong> de intercambio técnico y <strong>Tablero de Comando con KPIs</strong>.</span></li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="k-card k-card-amber" style="background: #FFFDFB;">
+              <div>
+                <span class="pill pill-amber" style="margin-bottom: 14px;">⛔ Fuera del Alcance (Anti-Feature Creep)</span>
+                <h3 style="font-size: 28px; color: var(--amber-inst); margin-bottom: 18px;">Qué NO hace el MVP</h3>
+                <ul class="k-list">
+                  <li><span>✖️</span> <span><strong>No procesa pagos</strong>, cobros en línea ni comisiones comerciales en la plataforma.</span></li>
+                  <li><span>✖️</span> <span><strong>No reemplaza la visita técnica</strong> ni el diagnóstico agronómico presencial en finca.</span></li>
+                  <li><span>✖️</span> <span><strong>No expone públicamente</strong> teléfonos ni ubicación exacta de fincas sin solicitud formal.</span></li>
+                  <li><span>✖️</span> <span><strong>No es un software ERP</strong> contable, de facturación ni de control de stock de insumos.</span></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="theme-footer">Tema: Objetivo general, objetivos específicos, propuesta de valor y alcance funcional del MVP.</div>
+      </section>
+
+      <!-- ==================================================================
+           DIAPOSITIVA 5 — METODOLOGÍA SCRUM Y SINERGIA (Nicolás)
+           ================================================================== -->
+      <section class="slide">
+        <div class="block-tag">Bloque 1: Propuesta de Valor, Relevamiento y Gestión</div>
+
+        <div class="slide-header">
+          <div class="slide-eyebrow">Ingeniería de Gestión</div>
+          <h2 class="slide-title">Ciclo Iterativo, Scrum Vertical Slice y Sinergia</h2>
+        </div>
+
+        <div class="slide-body" style="gap: 26px;">
+          <!-- Ciclo de 5 fases + Vertical Slice -->
+          <div class="k-card" style="padding: 22px 28px; background: var(--bg-soft);">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px;">
+              <div style="display: flex; align-items: center; gap: 12px;">
+                <span class="pill pill-green">Entregas Vertical Slice</span>
+                <span style="font-size: 19px; font-weight: 700; color: var(--green-inst);">Cada Sprint integra las 5 fases completas:</span>
+              </div>
+              <div style="display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 800; color: var(--green-inst);">
+                <span style="background:#FFF; padding:8px 14px; border-radius:10px; border:1px solid var(--border-soft);">1. Relevamiento</span> &rarr;
+                <span style="background:#FFF; padding:8px 14px; border-radius:10px; border:1px solid var(--border-soft);">2. Análisis</span> &rarr;
+                <span style="background:#FFF; padding:8px 14px; border-radius:10px; border:1px solid var(--border-soft);">3. Diseño</span> &rarr;
+                <span style="background:#FFF; padding:8px 14px; border-radius:10px; border:1px solid var(--border-soft);">4. Desarrollo</span> &rarr;
+                <span style="background:#DCFCE7; padding:8px 14px; border-radius:10px; border:1px solid #86EFAC;">5. Pruebas UAT</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="k-card k-card-amber">
+              <div>
+                <span class="pill pill-amber" style="margin-bottom: 10px;">Ingeniería Industrial</span>
+                <h3>Campo, Procesos y Calidad</h3>
+                <p>Relevamiento con referentes agrarias, estandarización de atención por región, KPIs y ejecución de pruebas UAT.</p>
+              </div>
+            </div>
+
+            <div class="k-card k-card-green">
+              <div>
+                <span class="pill pill-green" style="margin-bottom: 10px;">Ingeniería Informática</span>
+                <h3>Arquitectura y Cloud</h3>
+                <p>Desarrollo backend en Django, interfaz Mobile-First accesible, base de datos en Neon y despliegue en Render.</p>
+              </div>
+            </div>
+
+            <div class="k-card k-card-emerald">
+              <div>
+                <span class="pill pill-green" style="margin-bottom: 10px;">Licenciatura en Sistemas</span>
+                <h3>Product Owner &amp; PM</h3>
+                <p>Puente entre negocio agrario y código, priorización del backlog, control de ramas en <strong>GitHub</strong> y mejora continua.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="theme-footer">Tema: Metodología (Ciclo de Vida iterativo e incremental + Scrum), sinergia de las 3 carreras, GitHub y mejora continua.</div>
+      </section>
+
+      <!-- ==================================================================
+           DIAPOSITIVA 6 — PLANIFICACIÓN 24 DÍAS HÁBILES (Raúl 1/2)
+           ================================================================== -->
+      <section class="slide">
+        <div class="block-tag">Bloque 1: Propuesta de Valor, Relevamiento y Gestión</div>
+
+        <div class="slide-header">
+          <div class="slide-eyebrow">Cronograma Ejecutado &bull; 28/10 al 30/11/2026</div>
+          <h2 class="slide-title">Planificación en 4 Sprints (24 Días Hábiles)</h2>
+        </div>
+
+        <div class="slide-body" style="gap: 26px;">
+          <div class="grid-4">
+            <div class="k-card k-card-green">
+              <div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                  <span class="pill pill-green">Sprint 1</span>
+                  <span style="font-size:15px; font-weight:700; color:var(--text-subtle-light);">7 días</span>
+                </div>
+                <h3>Exploración y Base</h3>
+                <p>Entrevistas CIAPAJ, alcance MVP, configuración de repositorio y módulo de <strong>Registro y Roles (CU-01)</strong>.</p>
+              </div>
+            </div>
+
+            <div class="k-card k-card-emerald">
+              <div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                  <span class="pill pill-green">Sprint 2</span>
+                  <span style="font-size:15px; font-weight:700; color:var(--text-subtle-light);">6 días</span>
+                </div>
+                <h3>Directorio Público</h3>
+                <p>Conexión a PostgreSQL (Neon), feedback docente y <strong>Buscador por Región y Especialidad (CU-02)</strong>.</p>
+              </div>
+            </div>
+
+            <div class="k-card k-card-amber">
+              <div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                  <span class="pill pill-amber">Sprint 3</span>
+                  <span style="font-size:15px; font-weight:700; color:var(--text-subtle-light);">5 días</span>
+                </div>
+                <h3>Solicitudes y Chat</h3>
+                <p>Flujo transaccional de <strong>Solicitudes Dirigidas/Abiertas, Aceptación y Chat 1 a 1 (CU-03 a CU-05)</strong> + semilla.</p>
+              </div>
+            </div>
+
+            <div class="k-card k-card-green">
+              <div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                  <span class="pill pill-amber">Sprint 4</span>
+                  <span style="font-size:15px; font-weight:700; color:var(--text-subtle-light);">6 días</span>
+                </div>
+                <h3>Foro, KPIs y UAT</h3>
+                <p><strong>Foro (CU-06), Auditoría Admin y Tablero KPI (CU-07 y CU-08)</strong>, despliegue en Render y pruebas UAT.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="k-card" style="background: var(--bg-soft); padding: 20px 28px; flex-direction: row; align-items: center; justify-content: space-between;">
+            <div style="display: flex; align-items: center; gap: 16px;">
+              <span class="pill pill-amber">Camino Crítico PERT / Gantt</span>
+              <p style="font-size: 20px; font-weight: 700; color: var(--green-inst);">
+                12 actividades críticas ininterrumpidas cumplidas en tiempo y forma + seguimiento ágil diario en GitHub.
+              </p>
+            </div>
+            <span style="font-size: 18px; font-weight: 800; color: var(--green-emerald);">100 % Entregado</span>
+          </div>
+        </div>
+
+        <div class="theme-footer">Tema: Planificación (4 Sprints, 24 días hábiles, PERT/Gantt, roles) y Viabilidad Operativa y Legal.</div>
+      </section>
+
+      <!-- ==================================================================
+           DIAPOSITIVA 7 — VIABILIDAD OPERATIVA Y LEGAL (Raúl 2/2)
+           ================================================================== -->
+      <section class="slide">
+        <div class="block-tag">Bloque 1: Propuesta de Valor, Relevamiento y Gestión</div>
+
+        <div class="slide-header">
+          <div class="slide-eyebrow">Adopción en Territorio y Marco Normativo</div>
+          <h2 class="slide-title">Viabilidad Operativa y Legal del Producto</h2>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-2">
+            <!-- Viabilidad Operativa -->
+            <div class="k-card k-card-green">
+              <div>
+                <span class="pill pill-green" style="margin-bottom: 14px;">Viabilidad Operativa</span>
+                <div style="display: flex; align-items: center; gap: 20px; background: var(--bg-soft); padding: 18px 22px; border-radius: 18px; margin-bottom: 18px; width: 100%; max-width: 100%; box-sizing: border-box;">
+                  <div style="font-size: 58px; font-weight: 900; color: var(--amber-inst); line-height: 1; flex-shrink: 0;">3</div>
+                  <div style="min-width: 0;">
+                    <div style="font-size: 23px; font-weight: 800; color: var(--green-inst);">Regla de los 3 Clics</div>
+                    <div style="font-size: 17.5px; color: var(--text-body); font-weight: 600;">1. Entrar al portal &rarr; 2. Filtrar región &rarr; 3. Contactar ingeniero</div>
+                  </div>
+                </div>
+                <ul class="k-list">
+                  <li><span>🚜</span> <span><strong>Productores:</strong> Respuesta inmediata ante plagas o emergencias de riego en las 4 regiones.</span></li>
+                  <li><span>🎓</span> <span><strong>Agrónomos:</strong> Motivación directa para superar la barrera del «boca a boca» con aval oficial.</span></li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Viabilidad Legal -->
+            <div class="k-card k-card-amber">
+              <div>
+                <span class="pill pill-amber" style="margin-bottom: 14px;">Viabilidad Legal y Soberanía</span>
+                <h3 style="font-size: 25px; margin-bottom: 16px;">Cumplimiento Normativo</h3>
+                <ul class="k-list" style="gap: 12px;">
+                  <li>
+                    <span>🛡️</span>
+                    <span><strong>Ley Nacional N.° 25.326 (Protección de Datos):</strong> DNI, RENSPA, teléfono y ubicación están resguardados; solo se comparten al formalizar una solicitud.</span>
+                  </li>
+                  <li>
+                    <span>🏛️</span>
+                    <span><strong>Respaldo Institucional CIAPAJ:</strong> Solo profesionales con matrícula provincial auditada y vigente operan en el buscador.</span>
+                  </li>
+                  <li>
+                    <span>🔓</span>
+                    <span><strong>Licencias de Software Libre:</strong> Stack 100 % abierto (Python, Django, PostgreSQL) sin ataduras propietarias.</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="theme-footer">Tema: Planificación (4 Sprints, 24 días hábiles, PERT/Gantt, roles) y Viabilidad Operativa y Legal.</div>
+      </section>
+
+      <!-- ==================================================================
+           DIAPOSITIVA 8 — REQUISITOS Y CASOS DE USO (Luis 1/2)
+           ================================================================== -->
+      <section class="slide">
+        <div class="block-tag">Bloque 2: Parte Técnica — Ingeniería del Sistema</div>
+
+        <div class="slide-header" style="display: flex; justify-content: space-between; align-items: flex-end;">
+          <div>
+            <div class="slide-eyebrow">Modelado Funcional</div>
+            <h2 class="slide-title">Especificación de Requisitos y 8 Casos de Uso</h2>
+          </div>
+          <div style="display: flex; gap: 14px;">
+            <div style="background: #DCFCE7; color: #14532D; padding: 10px 20px; border-radius: 14px; font-weight: 800; font-size: 20px;">22 RF</div>
+            <div style="background: #FFEDD5; color: #9A3412; padding: 10px 20px; border-radius: 14px; font-weight: 800; font-size: 20px;">9 RNF</div>
+            <div style="background: #14532D; color: #FFFFFF; padding: 10px 20px; border-radius: 14px; font-weight: 800; font-size: 20px;">8 Casos de Uso</div>
+          </div>
+        </div>
+
+        <div class="slide-body">
+          <table class="k-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Caso de Uso Oficial</th>
+                <th>Módulo</th>
+                <th>Actor Principal</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>CU-01</td><td>Navegar por el Sitio e Información Institucional</td><td>Registro y Seguridad</td><td>Visitante Público</td></tr>
+              <tr><td>CU-02</td><td>Buscar Profesionales por Zona y Especialidad</td><td>Buscador y Vitrina</td><td>Visitante / Productor</td></tr>
+              <tr><td>CU-03</td><td>Crear Solicitud de Asistencia Técnica</td><td>Solicitudes de Asistencia</td><td>Productor Agrícola</td></tr>
+              <tr><td>CU-04</td><td>Aceptar Solicitud con Reserva Exclusiva</td><td>Solicitudes de Asistencia</td><td>Profesional Habilitado</td></tr>
+              <tr><td>CU-05</td><td>Comunicarse por Canal de Chat Privado (1 a 1)</td><td>Solicitudes de Asistencia</td><td>Productor y Profesional</td></tr>
+              <tr><td>CU-06</td><td>Publicar Consulta en la Comunidad (Foro)</td><td>Comunidad / Foro</td><td>Productor y Profesional</td></tr>
+              <tr><td>CU-07</td><td>Validar Matrículas Profesionales (Expediente)</td><td>Administración CIAPAJ</td><td>Administrador</td></tr>
+              <tr><td>CU-08</td><td>Habilitar o Suspender Profesional en Padrón</td><td>Administración CIAPAJ</td><td>Administrador</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="theme-footer">Tema: Requisitos funcionales (RF-01 a RF-22), 8 Casos de Uso (CU-01 a CU-08), lógica de permisos por rol y seguridad en backend.</div>
+      </section>
+
+      <!-- ==================================================================
+           DIAPOSITIVA 9 — ROLES Y SEGURIDAD EN BACKEND (Luis 2/2)
+           ================================================================== -->
+      <section class="slide">
+        <div class="block-tag">Bloque 2: Parte Técnica — Ingeniería del Sistema</div>
+
+        <div class="slide-header">
+          <div class="slide-eyebrow">LÓGICA DE ACCESO Y SEGURIDAD EN BACKEND</div>
+          <h2 class="slide-title">Permisos por Rol y Seguridad en Backend</h2>
+        </div>
+
+        <div class="slide-body" style="gap: 24px;">
+          <!-- Flujo de Estados del Profesional -->
+          <div class="k-card" style="background: var(--bg-soft); padding: 20px 28px;">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 18px;">
+              <div>
+                <span class="pill pill-green" style="margin-bottom: 4px;">PERMISOS MÍNIMOS POR ROL</span>
+                <div style="font-size: 20px; font-weight: 800; color: var(--green-inst);">Visitante &bull; Productor &bull; Profesional &bull; Administrador (sesión aislada)</div>
+              </div>
+              <div style="display: flex; align-items: center; gap: 12px; font-size: 18px; font-weight: 800;">
+                <span style="background: #FEF3C7; color: #92400E; padding: 10px 18px; border-radius: 12px; border: 1.5px solid #F59E0B;">⏳ Pendiente (Bloqueado)</span>
+                <span>&rarr;</span>
+                <span style="background: #DCFCE7; color: #14532D; padding: 10px 18px; border-radius: 12px; border: 1.5px solid #10B981;">✅ Habilitado (Opera)</span>
+                <span>&rarr;</span>
+                <span style="background: #FEE2E2; color: #991B1B; padding: 10px 18px; border-radius: 12px; border: 1.5px solid #EF4444;">⛔ Suspendido (Retirado)</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="k-card k-card-green">
+              <div>
+                <h3>Validación en Servidor</h3>
+                <p>Cada petición se valida en el servidor en 3 pasos: 1) Verifica identidad, 2) Comprueba permisos del rol y 3) Valida pertenencia del recurso.</p>
+              </div>
+            </div>
+
+            <div class="k-card k-card-emerald">
+              <div>
+                <h3>Tráfico Cifrado y Sesiones</h3>
+                <p>Toda comunicación viaja cifrada bajo HTTPS / TLS, con expiración de sesión configurable de 15 minutos por inactividad para entornos rurales.</p>
+              </div>
+            </div>
+
+            <div class="k-card k-card-amber">
+              <div>
+                <h3>Privacidad por Diseño</h3>
+                <p>Los datos sensibles del productor (ubicación de finca y teléfono) permanecen ocultos y solo se liberan entre las partes al formalizar la solicitud.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="theme-footer">Tema: Requisitos funcionales (RF-01 a RF-22), 8 Casos de Uso (CU-01 a CU-08), lógica de permisos por rol y seguridad en backend.</div>
+      </section>
+
+      <!-- ==================================================================
+           DIAPOSITIVA 10 — UX/UI, MOBILE-FIRST Y ACCESIBILIDAD (Pablo)
+           ================================================================== -->
+      <section class="slide">
+        <div class="block-tag">Bloque 2: Parte Técnica — Ingeniería del Sistema</div>
+
+        <div class="slide-header">
+          <div class="slide-eyebrow">Experiencia de Usuario en Campo</div>
+          <h2 class="slide-title">Diseño Mobile-First, WCAG 2.1 AA y 6 Vistas Reales</h2>
+        </div>
+
+        <div class="slide-body" style="gap: 24px;">
+          <div class="grid-3">
+            <div class="k-card" style="background: #14532D; color: #FFFFFF; padding: 22px 26px;">
+              <div>
+                <span class="pill pill-dark" style="margin-bottom: 8px;">Conectividad Rural</span>
+                <h3 style="color: #FFFFFF; font-size: 23px;">Optimizado para 3G y Satelital</h3>
+                <p style="color: #D6E4DC; font-size: 19px;">Interfaz ultraliviana sin frameworks pesados para carga inmediata en campo.</p>
+              </div>
+            </div>
+
+            <div class="k-card" style="background: var(--bg-soft); padding: 22px 26px;">
+              <div>
+                <span class="pill pill-green" style="margin-bottom: 8px;">Estándar WCAG 2.1 AA</span>
+                <h3 style="font-size: 23px;">Alto Contraste Exterior</h3>
+                <p style="font-size: 19px;">Contraste <strong>&gt; 4.5:1</strong> bajo luz solar, botones táctiles <strong>&ge; 44 px</strong> y foco por teclado.</p>
+              </div>
+            </div>
+
+            <div class="k-card" style="background: var(--bg-soft); padding: 22px 26px;">
+              <div>
+                <span class="pill pill-amber" style="margin-bottom: 8px;">Formularios Asistidos</span>
+                <h3 style="font-size: 23px;">Validación Orientativa</h3>
+                <p style="font-size: 19px;">Alertas claras en DNI, código RENSPA, teléfono y disponibilidad de usuario en vivo.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 6 Vistas Principales Implementadas -->
+          <div class="k-card" style="padding: 24px 28px;">
+            <div style="font-size: 15px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--amber-inst); margin-bottom: 14px;">
+              Recorrido por las 6 Interfaces Principales Implementadas
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; width: 100%; max-width: 100%; box-sizing: border-box;">
+              <div style="background: var(--bg-soft); padding: 14px 18px; border-radius: 14px; border-left: 4px solid var(--green-inst);">
+                <strong style="font-size: 19px; color: var(--green-inst); display: block;">1. Portada y Mapa «Nosotros»</strong>
+                <span style="font-size: 16.5px; color: var(--text-body);">Indicadores interactivos de las 4 regiones.</span>
+              </div>
+              <div style="background: var(--bg-soft); padding: 14px 18px; border-radius: 14px; border-left: 4px solid var(--green-emerald);">
+                <strong style="font-size: 19px; color: var(--green-inst); display: block;">2. Buscador y Vitrina CIAPAJ</strong>
+                <span style="font-size: 16.5px; color: var(--text-body);">Filtro dinámico y banners de agroinsumos.</span>
+              </div>
+              <div style="background: var(--bg-soft); padding: 14px 18px; border-radius: 14px; border-left: 4px solid var(--amber-inst);">
+                <strong style="font-size: 19px; color: var(--green-inst); display: block;">3. Registro y Login por Rol</strong>
+                <span style="font-size: 16.5px; color: var(--text-body);">Ingreso por matrícula y acceso Admin aislado.</span>
+              </div>
+              <div style="background: var(--bg-soft); padding: 14px 18px; border-radius: 14px; border-left: 4px solid var(--green-inst);">
+                <strong style="font-size: 19px; color: var(--green-inst); display: block;">4. Bandejas y Chat Privado 1 a 1</strong>
+                <span style="font-size: 16.5px; color: var(--text-body);">Solicitudes dirigidas/abiertas y cierre técnico.</span>
+              </div>
+              <div style="background: var(--bg-soft); padding: 14px 18px; border-radius: 14px; border-left: 4px solid var(--green-emerald);">
+                <strong style="font-size: 19px; color: var(--green-inst); display: block;">5. Muro del Foro Comunitario</strong>
+                <span style="font-size: 16.5px; color: var(--text-body);">Búsqueda por cultivo, «Mis publicaciones» y respuestas.</span>
+              </div>
+              <div style="background: var(--bg-soft); padding: 14px 18px; border-radius: 14px; border-left: 4px solid var(--amber-inst);">
+                <strong style="font-size: 19px; color: var(--green-inst); display: block;">6. Centro de Notificaciones</strong>
+                <span style="font-size: 16.5px; color: var(--text-body);">Avisos de nuevos mensajes y respuestas del foro.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="theme-footer">Tema: Viabilidad tecnológica, enfoque mobile-first, accesibilidad WCAG 2.1 AA, conexiones 3G y recorrido por interfaces reales.</div>
+      </section>
+
+      <!-- ==================================================================
+           DIAPOSITIVA 11 — BASE DE DATOS RELACIONAL DUAL (José 1/2)
+           ================================================================== -->
+      <section class="slide">
+        <div class="block-tag">Bloque 2: Parte Técnica — Ingeniería del Sistema</div>
+
+        <div class="slide-header" style="display: flex; justify-content: space-between; align-items: flex-end;">
+          <div>
+            <div class="slide-eyebrow">Arquitectura de Datos</div>
+            <h2 class="slide-title">Persistencia Relacional Dual y Modelo de Entidades</h2>
+          </div>
+          <div style="display: flex; gap: 12px;">
+            <span class="pill pill-green" style="font-size: 15px; padding: 8px 16px;">☁️ Producción: PostgreSQL en Neon</span>
+            <span class="pill pill-amber" style="font-size: 15px; padding: 8px 16px;">💻 Local / Demo: SQLite</span>
+          </div>
+        </div>
+
+        <div class="slide-body">
+          <!-- Esquema Visual de las 5 Entidades Principales -->
+          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; width: 100%; max-width: 100%; box-sizing: border-box;">
+            <div class="k-card k-card-green" style="padding: 22px 24px;">
+              <div>
+                <span class="pill pill-green" style="margin-bottom: 8px;">1. Núcleo de Identidad</span>
+                <h3 style="font-size: 23px;"><code>CustomUser</code> + Seguridad</h3>
+                <p style="font-size: 18.5px;">Credenciales cifradas, rol (<code>PRODUCER</code>, <code>PROFESSIONAL</code>, <code>ADMIN</code>) y control de intentos fallidos.</p>
+              </div>
+            </div>
+
+            <div class="k-card k-card-amber" style="padding: 22px 24px;">
+              <div>
+                <span class="pill pill-amber" style="margin-bottom: 8px;">2. Demanda Agraria</span>
+                <h3 style="font-size: 23px;"><code>Productor</code></h3>
+                <p style="font-size: 18.5px;">Relación 1 a 1 con usuario: <strong>DNI</strong>, código sanitario <strong>RENSPA</strong>, región (Puna, Quebrada, Valles, Yungas) y rubro.</p>
+              </div>
+            </div>
+
+            <div class="k-card k-card-emerald" style="padding: 22px 24px;">
+              <div>
+                <span class="pill pill-green" style="margin-bottom: 8px;">3. Oferta Técnica CIAPAJ</span>
+                <h3 style="font-size: 23px;"><code>Profesional</code></h3>
+                <p style="font-size: 18.5px;"><strong>Matrícula única CIAPAJ</strong>, múltiples especialidades, zonas de cobertura y estado (<em>Pendiente / Habilitado / Suspendido</em>).</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-top: 22px;">
+            <div class="k-card k-card-green" style="padding: 22px 26px;">
+              <div>
+                <span class="pill pill-green" style="margin-bottom: 8px;">4. Operaciones Transaccionales</span>
+                <h3 style="font-size: 23px;"><code>TicketAsistencia</code> &amp; <code>MensajeTicket</code></h3>
+                <p style="font-size: 18.5px;">Modalidad (<code>DIRIGIDA</code> o <code>ABIERTA</code>), ciclo de estados (<em>Pendiente &rarr; Aceptado &rarr; Finalizado</em>), informe de cierre, confirmación del productor e historial de chat 1 a 1.</p>
+              </div>
+            </div>
+
+            <div class="k-card k-card-amber" style="padding: 22px 26px;">
+              <div>
+                <span class="pill pill-amber" style="margin-bottom: 8px;">5. Conocimiento Colectivo</span>
+                <h3 style="font-size: 23px;"><code>PostComunidad</code> &amp; <code>RespuestaComunidad</code></h3>
+                <p style="font-size: 18.5px;">Publicaciones técnicas indexadas por título y contenido con hilo de respuestas anidadas asociadas a productores e ingenieros.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="theme-footer">Tema: Base de datos relacional (PostgreSQL en Neon / SQLite local) y Tablero de Comando Gerencial (KPIs y gráficos SVG en JS).</div>
+      </section>
+
+      <!-- ==================================================================
+           DIAPOSITIVA 12 — TABLERO DE COMANDO GERENCIAL KPIs (José 2/2)
+           ================================================================== -->
+      <section class="slide">
+        <div class="block-tag">Bloque 2: Parte Técnica — Ingeniería del Sistema</div>
+
+        <div class="slide-header">
+          <div class="slide-eyebrow">Inteligencia Institucional en /panel-admin/profesionales/</div>
+          <h2 class="slide-title">Tablero de Comando Gerencial (KPIs en SVG + JS)</h2>
+        </div>
+
+        <div class="slide-body" style="gap: 22px;">
+          <!-- Área 1: 3 Tarjetas KPI del Padrón -->
+          <div class="grid-3">
+            <div class="k-card" style="padding: 18px 24px; border-left: 6px solid #D97706;">
+              <div style="font-size: 14px; font-weight: 800; color: var(--text-subtle-light); text-transform: uppercase;">1. KPI Pendientes de Revisión</div>
+              <div style="display: flex; align-items: baseline; justify-content: space-between; margin-top: 6px;">
+                <span style="font-size: 40px; font-weight: 900; color: var(--green-inst);">20</span>
+                <span class="pill pill-amber">Auditoría CIAPAJ</span>
+              </div>
+            </div>
+            <div class="k-card" style="padding: 18px 24px; border-left: 6px solid #059669;">
+              <div style="font-size: 14px; font-weight: 800; color: var(--text-subtle-light); text-transform: uppercase;">1. KPI Habilitados Activos</div>
+              <div style="display: flex; align-items: baseline; justify-content: space-between; margin-top: 6px;">
+                <span style="font-size: 40px; font-weight: 900; color: var(--green-inst);">80</span>
+                <span class="pill pill-green">En Directorio Público</span>
+              </div>
+            </div>
+            <div class="k-card" style="padding: 18px 24px; border-left: 6px solid #DC2626;">
+              <div style="font-size: 14px; font-weight: 800; color: var(--text-subtle-light); text-transform: uppercase;">1. KPI Dados de Baja / Suspendidos</div>
+              <div style="display: flex; align-items: baseline; justify-content: space-between; margin-top: 6px;">
+                <span style="font-size: 40px; font-weight: 900; color: var(--green-inst);">0</span>
+                <span class="pill" style="background:#FEE2E2; color:#991B1B;">Acceso Bloqueado</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Áreas 2 y 3: Gráficos SVG Reales del Tablero -->
+          <div class="grid-2">
+            <!-- Gráfico SVG Distribución Territorial -->
+            <div class="k-card" style="padding: 22px 26px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <h3 style="font-size: 21px; margin: 0;">2. Distribución Territorial por Región</h3>
+                <div style="display: flex; gap: 14px; font-size: 14px; font-weight: 700;">
+                  <span style="color: #D97706;">■ Productores</span>
+                  <span style="color: #059669;">■ Ing. Habilitados</span>
+                </div>
+              </div>
+              <svg viewBox="0 0 520 210" style="width: 100%; height: 200px;">
+                <line x1="40" y1="175" x2="495" y2="175" stroke="#CBD5E1" stroke-width="1.5"/>
+                <!-- Puna -->
+                <rect x="68" y="105" width="32" height="70" rx="5" fill="#D97706"/>
+                <text x="84" y="98" text-anchor="middle" font-size="13" font-weight="800" fill="#B45309">22</text>
+                <rect x="104" y="58" width="32" height="117" rx="5" fill="#059669"/>
+                <text x="120" y="51" text-anchor="middle" font-size="13" font-weight="800" fill="#047857">37</text>
+                <text x="102" y="196" text-anchor="middle" font-size="14" font-weight="700" fill="#14532D">Puna</text>
+                <!-- Valles -->
+                <rect x="180" y="86" width="32" height="89" rx="5" fill="#D97706"/>
+                <text x="196" y="79" text-anchor="middle" font-size="13" font-weight="800" fill="#B45309">28</text>
+                <rect x="216" y="52" width="32" height="123" rx="5" fill="#059669"/>
+                <text x="232" y="45" text-anchor="middle" font-size="13" font-weight="800" fill="#047857">39</text>
+                <text x="214" y="196" text-anchor="middle" font-size="14" font-weight="700" fill="#14532D">Valles</text>
+                <!-- Yungas -->
+                <rect x="292" y="83" width="32" height="92" rx="5" fill="#D97706"/>
+                <text x="308" y="76" text-anchor="middle" font-size="13" font-weight="800" fill="#B45309">29</text>
+                <rect x="328" y="25" width="32" height="150" rx="5" fill="#059669"/>
+                <text x="344" y="18" text-anchor="middle" font-size="13" font-weight="800" fill="#047857">51</text>
+                <text x="326" y="196" text-anchor="middle" font-size="14" font-weight="700" fill="#14532D">Yungas</text>
+                <!-- Quebrada -->
+                <rect x="404" y="99" width="32" height="76" rx="5" fill="#D97706"/>
+                <text x="420" y="92" text-anchor="middle" font-size="13" font-weight="800" fill="#B45309">24</text>
+                <rect x="440" y="32" width="32" height="143" rx="5" fill="#059669"/>
+                <text x="456" y="25" text-anchor="middle" font-size="13" font-weight="800" fill="#047857">48</text>
+                <text x="438" y="196" text-anchor="middle" font-size="14" font-weight="700" fill="#14532D">Quebrada</text>
+              </svg>
+            </div>
+
+            <!-- Gráfico SVG Evolución Mensual + Control Diario -->
+            <div class="k-card" style="padding: 22px 26px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <h3 style="font-size: 21px; margin: 0;">3. Evolución (6 Meses) y Altas/Bajas por Día</h3>
+                <span class="pill pill-green">TruncMonth + Selector de Mes</span>
+              </div>
+              <svg viewBox="0 0 520 210" style="width: 100%; height: 200px;">
+                <line x1="40" y1="165" x2="490" y2="165" stroke="#CBD5E1" stroke-width="1.5"/>
+                <!-- Línea evolución Productores (Ámbar) -->
+                <polyline fill="none" stroke="#D97706" stroke-width="3.5" points="65,152 145,142 225,126 305,102 385,70 465,32"/>
+                <circle cx="65" cy="152" r="5" fill="#D97706"/><circle cx="145" cy="142" r="5" fill="#D97706"/>
+                <circle cx="225" cy="126" r="5" fill="#D97706"/><circle cx="305" cy="102" r="5" fill="#D97706"/>
+                <circle cx="385" cy="70" r="5" fill="#D97706"/><circle cx="465" cy="32" r="6" fill="#D97706"/>
+                <!-- Línea evolución Profesionales (Verde) -->
+                <polyline fill="none" stroke="#059669" stroke-width="3.5" points="65,156 145,148 225,135 305,114 385,84 465,48"/>
+                <circle cx="65" cy="156" r="5" fill="#059669"/><circle cx="145" cy="148" r="5" fill="#059669"/>
+                <circle cx="225" cy="135" r="5" fill="#059669"/><circle cx="305" cy="114" r="5" fill="#059669"/>
+                <circle cx="385" cy="84" r="5" fill="#059669"/><circle cx="465" cy="48" r="6" fill="#059669"/>
+                <text x="65" y="188" text-anchor="middle" font-size="13" font-weight="700" fill="#64748B">Jun</text>
+                <text x="145" y="188" text-anchor="middle" font-size="13" font-weight="700" fill="#64748B">Jul</text>
+                <text x="225" y="188" text-anchor="middle" font-size="13" font-weight="700" fill="#64748B">Ago</text>
+                <text x="305" y="188" text-anchor="middle" font-size="13" font-weight="700" fill="#64748B">Sep</text>
+                <text x="385" y="188" text-anchor="middle" font-size="13" font-weight="700" fill="#64748B">Oct</text>
+                <text x="465" y="188" text-anchor="middle" font-size="13" font-weight="800" fill="#14532D">Nov 2026</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="theme-footer">Tema: Base de datos relacional (PostgreSQL en Neon / SQLite local) y Tablero de Comando Gerencial (KPIs y gráficos SVG en JS).</div>
+      </section>
+
+      <!-- ==================================================================
+           DIAPOSITIVA 13 — DESPLIEGUE EN LA NUBE Y SEMILLA (Jonatan 1/2)
+           ================================================================== -->
+      <section class="slide">
+        <div class="block-tag">Bloque 2: Parte Técnica — Ingeniería del Sistema</div>
+
+        <div class="slide-header">
+          <div class="slide-eyebrow">Infraestructura Cloud Desacoplada</div>
+          <h2 class="slide-title">Arquitectura de Despliegue: GitHub, Render y Neon</h2>
+        </div>
+
+        <div class="slide-body" style="gap: 26px;">
+          <!-- Diagrama de 3 nodos Cloud -->
+          <div class="grid-3">
+            <div class="k-card k-card-green">
+              <div>
+                <span class="pill pill-green" style="margin-bottom: 12px;">1. Control de Versiones</span>
+                <h3>GitHub (2 Ramas)</h3>
+                <ul class="k-list" style="margin-top: 10px;">
+                  <li><span>🌿</span> <span><strong><code>main</code>:</strong> Entorno local con SQLite para desarrollo y demos sin internet.</span></li>
+                  <li><span>🚀</span> <span><strong><code>deploy/render-neon</code>:</strong> Rama de producción automatizada.</span></li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="k-card k-card-emerald">
+              <div>
+                <span class="pill pill-green" style="margin-bottom: 12px;">2. Servidor de Aplicación Web</span>
+                <h3>Render (Web Service)</h3>
+                <ul class="k-list" style="margin-top: 10px;">
+                  <li><span>⚙️</span> <span>Despliega la app <strong>Django</strong> con <strong>Gunicorn</strong> (WSGI) y <strong>WhiteNoise</strong> (estáticos).</span></li>
+                  <li><span>🔒</span> <span>Certificado <strong>HTTPS/TLS</strong> y variables <code>SECRET_KEY</code> y <code>DEBUG=False</code>.</span></li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="k-card k-card-amber">
+              <div>
+                <span class="pill pill-amber" style="margin-bottom: 12px;">3. Base de Datos Cloud</span>
+                <h3>Neon (PostgreSQL)</h3>
+                <ul class="k-list" style="margin-top: 10px;">
+                  <li><span>🗄️</span> <span>Motor relacional serverless en la nube conectado vía <strong><code>DATABASE_URL</code></strong>.</span></li>
+                  <li><span>🛡️</span> <span>Conexión persistente (<code>conn_max_age=600</code>) con <strong>SSL obligatorio</strong>.</span></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- Comando de Semilla Automatizado -->
+          <div class="k-card" style="background: var(--bg-soft); padding: 22px 30px; flex-direction: row; align-items: center; justify-content: space-between;">
+            <div>
+              <span class="pill pill-amber" style="margin-bottom: 6px;">Seeding Automatizado con Faker</span>
+              <div style="font-size: 22px; font-weight: 800; color: var(--green-inst);">
+                <code>python manage.py seed_agrojujuy</code> — Volumetría Realista de Prueba
+              </div>
+            </div>
+            <div style="display: flex; gap: 18px;">
+              <div style="background:#FFF; padding:12px 18px; border-radius:14px; text-align:center; border:1px solid var(--border-soft);">
+                <strong style="font-size:24px; color:var(--amber-inst); display:block;">100</strong>
+                <span style="font-size:14px; font-weight:700;">Productores</span>
+              </div>
+              <div style="background:#FFF; padding:12px 18px; border-radius:14px; text-align:center; border:1px solid var(--border-soft);">
+                <strong style="font-size:24px; color:var(--green-inst); display:block;">100</strong>
+                <span style="font-size:14px; font-weight:700;">Profesionales</span>
+              </div>
+              <div style="background:#FFF; padding:12px 18px; border-radius:14px; text-align:center; border:1px solid var(--border-soft);">
+                <strong style="font-size:24px; color:var(--green-emerald); display:block;">40</strong>
+                <span style="font-size:14px; font-weight:700;">Hilos Foro</span>
+              </div>
+              <div style="background:#FFF; padding:12px 18px; border-radius:14px; text-align:center; border:1px solid var(--border-soft);">
+                <strong style="font-size:24px; color:var(--amber-inst); display:block;">50</strong>
+                <span style="font-size:14px; font-weight:700;">Tickets + Chat</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="theme-footer">Tema: Despliegue en la nube (GitHub ramas main y deploy/render-neon, Render + Gunicorn + WhiteNoise, Neon PostgreSQL, variables de entorno y semilla seed) y resultados de Pruebas UAT de Ingeniería Industrial.</div>
+      </section>
+
+      <!-- ==================================================================
+           DIAPOSITIVA 14 — PRUEBAS DE ACEPTACIÓN UAT (Jonatan 2/2)
+           ================================================================== -->
+      <section class="slide">
+        <div class="block-tag">Bloque 2: Parte Técnica — Ingeniería del Sistema</div>
+
+        <div class="slide-header">
+          <div class="slide-eyebrow">Validación Funcional por Ingeniería Industrial</div>
+          <h2 class="slide-title">Resultados de Pruebas de Aceptación de Usuario (UAT)</h2>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-2" style="align-items: center;">
+            <!-- Gráfico Dona SVG UAT -->
+            <div class="k-card" style="align-items: center; justify-content: center; padding: 30px;">
+              <div style="display: flex; align-items: center; gap: 34px;">
+                <svg width="240" height="240" viewBox="0 0 42 42">
+                  <circle cx="21" cy="21" r="15.9155" fill="transparent" stroke="#E2E8F0" stroke-width="5"></circle>
+                  <!-- 75% Cumplido correctamente -->
+                  <circle cx="21" cy="21" r="15.9155" fill="transparent" stroke="#059669" stroke-width="5.5" stroke-dasharray="75 25" stroke-dashoffset="25"></circle>
+                  <!-- 25% Cumple parcialmente -->
+                  <circle cx="21" cy="21" r="15.9155" fill="transparent" stroke="#D97706" stroke-width="5.5" stroke-dasharray="25 75" stroke-dashoffset="50"></circle>
+                  <text x="21" y="20" text-anchor="middle" font-size="7.5" font-weight="900" fill="#14532D">0%</text>
+                  <text x="21" y="25.5" text-anchor="middle" font-size="3.3" font-weight="700" fill="#64748B">FALLIDOS</text>
+                </svg>
+
+                <div style="display: flex; flex-direction: column; gap: 16px;">
+                  <div>
+                    <div style="font-size: 34px; font-weight: 900; color: #059669; line-height: 1;">75 % Cumplido (6 / 8)</div>
+                    <div style="font-size: 17px; font-weight: 600; color: var(--text-body); margin-top: 4px;">PU-01, PU-02, PU-03, PU-04, PU-05 y PU-08</div>
+                  </div>
+                  <div>
+                    <div style="font-size: 30px; font-weight: 900; color: #D97706; line-height: 1;">25 % Parcial (2 / 8)</div>
+                    <div style="font-size: 17px; font-weight: 600; color: var(--text-body); margin-top: 4px;">PU-06 y PU-07 (No bloqueantes)</div>
+                  </div>
+                  <div>
+                    <div style="font-size: 24px; font-weight: 800; color: #64748B; line-height: 1;">0 % No Cumple (0 / 8)</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Detalle de Hallazgos UAT -->
+            <div style="display: flex; flex-direction: column; gap: 20px;">
+              <div class="k-card k-card-emerald" style="padding: 22px 26px;">
+                <h3>✅ Flujo Crítico 100 % Operativo</h3>
+                <p>Navegación institucional, buscador por región, solicitud de asistencia, reserva exclusiva, chat privado 1 a 1 y alta/baja de matrículas aprobados sin errores.</p>
+              </div>
+
+              <div class="k-card k-card-amber" style="padding: 22px 26px;">
+                <h3>⚠️ Observaciones de Mejora (PU-06 y PU-07)</h3>
+                <ul class="k-list" style="gap: 10px;">
+                  <li><span>•</span> <span><strong>PU-06 (Foro):</strong> Elevar el mínimo de caracteres exigido para evitar consultas demasiado breves.</span></li>
+                  <li><span>•</span> <span><strong>PU-07 (Auditoría):</strong> Incorporar botón para solicitar documentación aclaratoria si una matrícula no coincide.</span></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="theme-footer">Tema: Despliegue en la nube (GitHub ramas main y deploy/render-neon, Render + Gunicorn + WhiteNoise, Neon PostgreSQL, variables de entorno y semilla seed) y resultados de Pruebas UAT de Ingeniería Industrial.</div>
+      </section>
+
+      <!-- ==================================================================
+           DIAPOSITIVA 15 — CONCLUSIONES Y TRABAJOS FUTUROS (Selene Cierre)
+           ================================================================== -->
+      <section class="slide">
+        <div class="block-tag">Cierre Conceptual y Demo en Vivo</div>
+
+        <div class="slide-header">
+          <div class="slide-eyebrow">Balance y Proyección Comercial</div>
+          <h2 class="slide-title">Conclusiones y Expansión a Nuevos Mercados</h2>
+        </div>
+
+        <div class="slide-body" style="gap: 26px;">
+          <div class="k-card" style="background: var(--bg-soft); border-left: 6px solid var(--green-inst); padding: 22px 28px;">
+            <p style="font-size: 22px; font-weight: 700; color: var(--green-inst);">
+              ✔ En <strong>5 semanas (24 días hábiles)</strong> la sinergia entre <strong>Ingeniería Industrial, Informática y Sistemas</strong> bajo Scrum convirtió una problemática real del agro jujeño en un producto funcional desplegado en la nube.
+            </p>
+          </div>
+
+          <div class="grid-3">
+            <div class="k-card k-card-amber">
+              <div>
+                <span class="pill pill-amber" style="margin-bottom: 10px;">Expansión Comercial</span>
+                <h3>Nuevos Clientes para el Agrónomo</h3>
+                <p>Abrir la demanda a <strong>constructoras, estudios de arquitectura, municipios y escuelas</strong> (paisajismo, arbolado urbano, suelos y huertas).</p>
+              </div>
+            </div>
+
+            <div class="k-card k-card-emerald">
+              <div>
+                <span class="pill pill-green" style="margin-bottom: 10px;">Evolución Técnica</span>
+                <h3>Refinamiento 100 % UAT</h3>
+                <p>Completar los ajustes puntuales de <strong>PU-06</strong> (longitud mínima en foro) y <strong>PU-07</strong> (pedido de documentación en auditoría).</p>
+              </div>
+            </div>
+
+            <div class="k-card k-card-green">
+              <div>
+                <span class="pill pill-green" style="margin-bottom: 10px;">Articulación Territorial</span>
+                <h3>Cooperativas y Mapeo SIG</h3>
+                <p>Integrar carga asistida junto a cooperativas locales y evolucionar el tablero hacia un <strong>mapa georreferenciado de alertas</strong>.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="theme-footer">Tema: Conclusiones del proyecto, experiencia interdisciplinaria y proyección comercial (trabajos futuros).</div>
+      </section>
+
+      <!-- ==================================================================
+           DIAPOSITIVA 16 — TRANSICIÓN A DEMO EN VIVO (2 Informáticos 1/2)
+           ================================================================== -->
+      <section class="slide">
+        <div class="block-tag">Cierre Conceptual y Demo en Vivo</div>
+
+        <div class="slide-header">
+          <div class="slide-eyebrow">Recorrido Funcional en Tiempo Real</div>
+          <h2 class="slide-title">Demostración en Vivo — Entorno Local (127.0.0.1:8000)</h2>
+          <p class="slide-subtitle">Ejecución local de respuesta instantánea con la misma base de datos y semilla de producción.</p>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-4">
+            <div class="k-card k-card-green">
+              <div>
+                <div style="font-size: 42px; font-weight: 900; color: var(--amber-inst); margin-bottom: 10px;">01</div>
+                <h3>Portada y Buscador</h3>
+                <p>Mapa interactivo en <em>Nosotros</em>, filtro por región y especialidad en 3 clics y vitrina avalada por CIAPAJ.</p>
+              </div>
+            </div>
+
+            <div class="k-card k-card-emerald">
+              <div>
+                <div style="font-size: 42px; font-weight: 900; color: var(--green-emerald); margin-bottom: 10px;">02</div>
+                <h3>Solicitudes y Chat</h3>
+                <p>Bandeja del productor, conversión de solicitud dirigida a abierta y mensajería privada <strong>1 a 1</strong> en vivo.</p>
+              </div>
+            </div>
+
+            <div class="k-card k-card-amber">
+              <div>
+                <div style="font-size: 42px; font-weight: 900; color: var(--amber-inst); margin-bottom: 10px;">03</div>
+                <h3>Foro Comunitario</h3>
+                <p>Búsqueda de consultas técnicas por palabra clave, filtro <em>«Mis publicaciones»</em> y respuestas anidadas.</p>
+              </div>
+            </div>
+
+            <div class="k-card k-card-green">
+              <div>
+                <div style="font-size: 42px; font-weight: 900; color: var(--green-inst); margin-bottom: 10px;">04</div>
+                <h3>Panel Admin y KPIs</h3>
+                <p>Tablero de Comando con gráficos SVG territoriales y evolución mensual + <strong>Alta en vivo</strong> de matrícula.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="theme-footer">Tema: Demostración en vivo del MVP AgroJujuy en entorno local.</div>
+      </section>
+
+      <!-- ==================================================================
+           DIAPOSITIVA 17 — CIERRE Y CÓDIGO QR ESCANEABLE — FONDO OSCURO #0F291E
+           ================================================================== -->
+      <section class="slide slide-dark" data-dark="true">
+        <div class="block-tag">Cierre Conceptual y Demo en Vivo</div>
+
+        <div class="slide-body">
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; width: 100%; max-width: 100%; box-sizing: border-box; align-items: center;">
+            <div>
+              <span class="pill pill-dark" style="margin-bottom: 18px;">Despliegue Público en Render + Neon PostgreSQL</span>
+              <h2 style="font-size: 60px; font-weight: 900; color: #FFFFFF; line-height: 1.08; letter-spacing: -0.03em; margin-bottom: 20px;">
+                ¡Escaneá y probá AgroJujuy desde tu celular!
+              </h2>
+              <p style="font-size: 25px; color: #D6E4DC; line-height: 1.45; margin-bottom: 28px;">
+                Explorá el directorio público de ingenieros habilitados por CIAPAJ, el mapa interactivo de las 4 regiones y el foro agrario en vivo.
+              </p>
+
+              <div style="background: rgba(255,255,255,0.08); border: 1.5px solid rgba(110, 231, 183, 0.4); border-radius: 16px; padding: 16px 24px; display: inline-flex; align-items: center; gap: 14px; margin-bottom: 32px;">
+                <span style="font-size: 22px;">🌐</span>
+                <span style="font-size: 23px; font-weight: 800; color: #6EE7B7; letter-spacing: 0.01em;">https://agrojujuy-mvp.onrender.com</span>
+              </div>
+
+              <div style="font-size: 26px; font-weight: 800; color: #FDBA74;">
+                Muchas gracias — Grupo 4 | Facultad de Ingeniería — UNJu 2026
+              </div>
+            </div>
+
+            <!-- Tarjeta del Código QR Real y Escaneable (ISO/IEC 18004 hacia https://agrojujuy-mvp.onrender.com) -->
+            <div style="display: flex; flex-direction: column; align-items: center;">
+              <div style="background: #FFFFFF; padding: 28px; border-radius: 32px; box-shadow: 0 24px 60px rgba(0,0,0,0.45); border: 4px solid #FDBA74;">
+                <svg width="340" height="340" viewBox="0 0 33 33" shape-rendering="crispEdges" role="img" aria-label="Código QR escaneable hacia https://agrojujuy-mvp.onrender.com">
+                  <rect width="33" height="33" fill="#FFFFFF"/>
+                  <path fill="#0F291E" d="M2,2h1v1h-1zM3,2h1v1h-1zM4,2h1v1h-1zM5,2h1v1h-1zM6,2h1v1h-1zM7,2h1v1h-1zM8,2h1v1h-1zM10,2h1v1h-1zM11,2h1v1h-1zM12,2h1v1h-1zM13,2h1v1h-1zM14,2h1v1h-1zM17,2h1v1h-1zM18,2h1v1h-1zM20,2h1v1h-1zM24,2h1v1h-1zM25,2h1v1h-1zM26,2h1v1h-1zM27,2h1v1h-1zM28,2h1v1h-1zM29,2h1v1h-1zM30,2h1v1h-1zM2,3h1v1h-1zM8,3h1v1h-1zM10,3h1v1h-1zM11,3h1v1h-1zM12,3h1v1h-1zM14,3h1v1h-1zM18,3h1v1h-1zM19,3h1v1h-1zM21,3h1v1h-1zM22,3h1v1h-1zM24,3h1v1h-1zM30,3h1v1h-1zM2,4h1v1h-1zM4,4h1v1h-1zM5,4h1v1h-1zM6,4h1v1h-1zM8,4h1v1h-1zM10,4h1v1h-1zM11,4h1v1h-1zM13,4h1v1h-1zM17,4h1v1h-1zM18,4h1v1h-1zM22,4h1v1h-1zM24,4h1v1h-1zM26,4h1v1h-1zM27,4h1v1h-1zM28,4h1v1h-1zM30,4h1v1h-1zM2,5h1v1h-1zM4,5h1v1h-1zM5,5h1v1h-1zM6,5h1v1h-1zM8,5h1v1h-1zM11,5h1v1h-1zM12,5h1v1h-1zM13,5h1v1h-1zM14,5h1v1h-1zM18,5h1v1h-1zM19,5h1v1h-1zM21,5h1v1h-1zM22,5h1v1h-1zM24,5h1v1h-1zM26,5h1v1h-1zM27,5h1v1h-1zM28,5h1v1h-1zM30,5h1v1h-1zM2,6h1v1h-1zM4,6h1v1h-1zM5,6h1v1h-1zM6,6h1v1h-1zM8,6h1v1h-1zM10,6h1v1h-1zM11,6h1v1h-1zM12,6h1v1h-1zM14,6h1v1h-1zM16,6h1v1h-1zM17,6h1v1h-1zM18,6h1v1h-1zM20,6h1v1h-1zM21,6h1v1h-1zM22,6h1v1h-1zM24,6h1v1h-1zM26,6h1v1h-1zM27,6h1v1h-1zM28,6h1v1h-1zM30,6h1v1h-1zM2,7h1v1h-1zM8,7h1v1h-1zM11,7h1v1h-1zM17,7h1v1h-1zM18,7h1v1h-1zM24,7h1v1h-1zM30,7h1v1h-1zM2,8h1v1h-1zM3,8h1v1h-1zM4,8h1v1h-1zM5,8h1v1h-1zM6,8h1v1h-1zM7,8h1v1h-1zM8,8h1v1h-1zM10,8h1v1h-1zM12,8h1v1h-1zM14,8h1v1h-1zM16,8h1v1h-1zM18,8h1v1h-1zM20,8h1v1h-1zM22,8h1v1h-1zM24,8h1v1h-1zM25,8h1v1h-1zM26,8h1v1h-1zM27,8h1v1h-1zM28,8h1v1h-1zM29,8h1v1h-1zM30,8h1v1h-1zM13,9h1v1h-1zM15,9h1v1h-1zM17,9h1v1h-1zM18,9h1v1h-1zM20,9h1v1h-1zM21,9h1v1h-1zM22,9h1v1h-1zM2,10h1v1h-1zM5,10h1v1h-1zM6,10h1v1h-1zM7,10h1v1h-1zM8,10h1v1h-1zM9,10h1v1h-1zM10,10h1v1h-1zM12,10h1v1h-1zM13,10h1v1h-1zM15,10h1v1h-1zM18,10h1v1h-1zM19,10h1v1h-1zM21,10h1v1h-1zM22,10h1v1h-1zM23,10h1v1h-1zM26,10h1v1h-1zM28,10h1v1h-1zM29,10h1v1h-1zM30,10h1v1h-1zM3,11h1v1h-1zM4,11h1v1h-1zM6,11h1v1h-1zM9,11h1v1h-1zM10,11h1v1h-1zM12,11h1v1h-1zM14,11h1v1h-1zM15,11h1v1h-1zM18,11h1v1h-1zM21,11h1v1h-1zM25,11h1v1h-1zM26,11h1v1h-1zM28,11h1v1h-1zM29,11h1v1h-1zM2,12h1v1h-1zM3,12h1v1h-1zM7,12h1v1h-1zM8,12h1v1h-1zM9,12h1v1h-1zM11,12h1v1h-1zM12,12h1v1h-1zM13,12h1v1h-1zM14,12h1v1h-1zM15,12h1v1h-1zM17,12h1v1h-1zM18,12h1v1h-1zM20,12h1v1h-1zM22,12h1v1h-1zM23,12h1v1h-1zM24,12h1v1h-1zM28,12h1v1h-1zM3,13h1v1h-1zM5,13h1v1h-1zM11,13h1v1h-1zM13,13h1v1h-1zM14,13h1v1h-1zM15,13h1v1h-1zM19,13h1v1h-1zM20,13h1v1h-1zM21,13h1v1h-1zM22,13h1v1h-1zM27,13h1v1h-1zM30,13h1v1h-1zM2,14h1v1h-1zM3,14h1v1h-1zM8,14h1v1h-1zM9,14h1v1h-1zM14,14h1v1h-1zM15,14h1v1h-1zM18,14h1v1h-1zM21,14h1v1h-1zM24,14h1v1h-1zM25,14h1v1h-1zM30,14h1v1h-1zM2,15h1v1h-1zM3,15h1v1h-1zM4,15h1v1h-1zM5,15h1v1h-1zM7,15h1v1h-1zM10,15h1v1h-1zM11,15h1v1h-1zM15,15h1v1h-1zM16,15h1v1h-1zM17,15h1v1h-1zM18,15h1v1h-1zM20,15h1v1h-1zM23,15h1v1h-1zM24,15h1v1h-1zM25,15h1v1h-1zM26,15h1v1h-1zM27,15h1v1h-1zM28,15h1v1h-1zM29,15h1v1h-1zM30,15h1v1h-1zM2,16h1v1h-1zM4,16h1v1h-1zM5,16h1v1h-1zM6,16h1v1h-1zM8,16h1v1h-1zM11,16h1v1h-1zM12,16h1v1h-1zM13,16h1v1h-1zM14,16h1v1h-1zM15,16h1v1h-1zM17,16h1v1h-1zM21,16h1v1h-1zM22,16h1v1h-1zM24,16h1v1h-1zM28,16h1v1h-1zM30,16h1v1h-1zM2,17h1v1h-1zM3,17h1v1h-1zM4,17h1v1h-1zM5,17h1v1h-1zM6,17h1v1h-1zM7,17h1v1h-1zM10,17h1v1h-1zM11,17h1v1h-1zM13,17h1v1h-1zM14,17h1v1h-1zM17,17h1v1h-1zM23,17h1v1h-1zM24,17h1v1h-1zM26,17h1v1h-1zM28,17h1v1h-1zM30,17h1v1h-1zM4,18h1v1h-1zM5,18h1v1h-1zM8,18h1v1h-1zM10,18h1v1h-1zM11,18h1v1h-1zM16,18h1v1h-1zM21,18h1v1h-1zM22,18h1v1h-1zM27,18h1v1h-1zM2,19h1v1h-1zM5,19h1v1h-1zM11,19h1v1h-1zM13,19h1v1h-1zM15,19h1v1h-1zM16,19h1v1h-1zM17,19h1v1h-1zM20,19h1v1h-1zM21,19h1v1h-1zM22,19h1v1h-1zM26,19h1v1h-1zM28,19h1v1h-1zM29,19h1v1h-1zM2,20h1v1h-1zM3,20h1v1h-1zM5,20h1v1h-1zM6,20h1v1h-1zM7,20h1v1h-1zM8,20h1v1h-1zM9,20h1v1h-1zM10,20h1v1h-1zM14,20h1v1h-1zM17,20h1v1h-1zM21,20h1v1h-1zM23,20h1v1h-1zM27,20h1v1h-1zM30,20h1v1h-1zM2,21h1v1h-1zM3,21h1v1h-1zM7,21h1v1h-1zM10,21h1v1h-1zM12,21h1v1h-1zM16,21h1v1h-1zM17,21h1v1h-1zM20,21h1v1h-1zM21,21h1v1h-1zM24,21h1v1h-1zM25,21h1v1h-1zM26,21h1v1h-1zM27,21h1v1h-1zM28,21h1v1h-1zM2,22h1v1h-1zM3,22h1v1h-1zM4,22h1v1h-1zM5,22h1v1h-1zM6,22h1v1h-1zM8,22h1v1h-1zM9,22h1v1h-1zM11,22h1v1h-1zM14,22h1v1h-1zM15,22h1v1h-1zM16,22h1v1h-1zM17,22h1v1h-1zM18,22h1v1h-1zM19,22h1v1h-1zM22,22h1v1h-1zM23,22h1v1h-1zM24,22h1v1h-1zM25,22h1v1h-1zM26,22h1v1h-1zM27,22h1v1h-1zM28,22h1v1h-1zM29,22h1v1h-1zM10,23h1v1h-1zM12,23h1v1h-1zM13,23h1v1h-1zM14,23h1v1h-1zM16,23h1v1h-1zM17,23h1v1h-1zM20,23h1v1h-1zM22,23h1v1h-1zM26,23h1v1h-1zM27,23h1v1h-1zM2,24h1v1h-1zM3,24h1v1h-1zM4,24h1v1h-1zM5,24h1v1h-1zM6,24h1v1h-1zM7,24h1v1h-1zM8,24h1v1h-1zM10,24h1v1h-1zM11,24h1v1h-1zM14,24h1v1h-1zM16,24h1v1h-1zM17,24h1v1h-1zM19,24h1v1h-1zM21,24h1v1h-1zM22,24h1v1h-1zM24,24h1v1h-1zM26,24h1v1h-1zM27,24h1v1h-1zM2,25h1v1h-1zM8,25h1v1h-1zM10,25h1v1h-1zM12,25h1v1h-1zM16,25h1v1h-1zM17,25h1v1h-1zM19,25h1v1h-1zM20,25h1v1h-1zM22,25h1v1h-1zM26,25h1v1h-1zM2,26h1v1h-1zM4,26h1v1h-1zM5,26h1v1h-1zM6,26h1v1h-1zM8,26h1v1h-1zM10,26h1v1h-1zM11,26h1v1h-1zM13,26h1v1h-1zM15,26h1v1h-1zM16,26h1v1h-1zM18,26h1v1h-1zM21,26h1v1h-1zM22,26h1v1h-1zM23,26h1v1h-1zM24,26h1v1h-1zM25,26h1v1h-1zM26,26h1v1h-1zM27,26h1v1h-1zM29,26h1v1h-1zM30,26h1v1h-1zM2,27h1v1h-1zM4,27h1v1h-1zM5,27h1v1h-1zM6,27h1v1h-1zM8,27h1v1h-1zM10,27h1v1h-1zM13,27h1v1h-1zM14,27h1v1h-1zM17,27h1v1h-1zM20,27h1v1h-1zM22,27h1v1h-1zM23,27h1v1h-1zM30,27h1v1h-1zM2,28h1v1h-1zM4,28h1v1h-1zM5,28h1v1h-1zM6,28h1v1h-1zM8,28h1v1h-1zM12,28h1v1h-1zM13,28h1v1h-1zM16,28h1v1h-1zM17,28h1v1h-1zM18,28h1v1h-1zM21,28h1v1h-1zM22,28h1v1h-1zM25,28h1v1h-1zM26,28h1v1h-1zM28,28h1v1h-1zM29,28h1v1h-1zM30,28h1v1h-1zM2,29h1v1h-1zM8,29h1v1h-1zM11,29h1v1h-1zM12,29h1v1h-1zM13,29h1v1h-1zM15,29h1v1h-1zM16,29h1v1h-1zM17,29h1v1h-1zM18,29h1v1h-1zM21,29h1v1h-1zM23,29h1v1h-1zM24,29h1v1h-1zM25,29h1v1h-1zM26,29h1v1h-1zM27,29h1v1h-1zM28,29h1v1h-1zM30,29h1v1h-1zM2,30h1v1h-1zM3,30h1v1h-1zM4,30h1v1h-1zM5,30h1v1h-1zM6,30h1v1h-1zM7,30h1v1h-1zM8,30h1v1h-1zM10,30h1v1h-1zM13,30h1v1h-1zM17,30h1v1h-1zM18,30h1v1h-1zM21,30h1v1h-1zM22,30h1v1h-1zM25,30h1v1h-1zM26,30h1v1h-1z"/>
+                </svg>
+              </div>
+              <span style="margin-top: 14px; font-size: 16px; font-weight: 700; color: #FDE68A; letter-spacing: 0.04em; text-transform: uppercase;">
+                📱 Apuntá la cámara de tu celular al QR
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="theme-footer">Tema: Acceso público en producción (Render + Neon PostgreSQL) y cierre.</div>
+      </section>
+
+      <!-- Controles de Navegación Discretos (Esquina Inferior Derecha) -->
+      <div class="deck-controls" aria-label="Controles de presentación">
+        <button type="button" class="ctrl-btn" id="btn-prev" title="Diapositiva anterior (←)" aria-label="Diapositiva anterior">&larr;</button>
+        <span class="slide-counter" id="slide-counter">1 / 17</span>
+        <button type="button" class="ctrl-btn" id="btn-next" title="Siguiente diapositiva (→ o Espacio)" aria-label="Siguiente diapositiva">&rarr;</button>
+        <button type="button" class="ctrl-btn" id="btn-remote" title="Control remoto desde celular (Tecla R)" aria-label="Control remoto desde celular">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="7" y="2" width="10" height="20" rx="2.5"></rect>
+            <line x1="12" y1="18" x2="12.01" y2="18"></line>
+          </svg>
+        </button>
+        <button type="button" class="ctrl-btn" id="btn-fs" title="Pantalla completa (Tecla F)" aria-label="Alternar pantalla completa">&#x26F6;</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Modal Control Remoto (Modo PC) -->
+  <div class="remote-modal-backdrop" id="remote-modal" role="dialog" aria-modal="true" aria-labelledby="remote-modal-title">
+    <div class="remote-modal">
+      <div class="remote-modal-title" id="remote-modal-title">Control Remoto desde el Celular</div>
+      <div class="remote-modal-sub">Escaneá este QR con tu teléfono para avanzar y retroceder diapositivas en vivo.</div>
+      <div class="remote-qr-box">
+        <img id="remote-qr-img" alt="Código QR para conectar control remoto" />
+      </div>
+      <div class="remote-status-badge" id="remote-pc-status">Esperando conexión...</div>
+      <div class="remote-modal-actions">
+        <button type="button" class="remote-btn remote-btn-primary" id="btn-copy-remote">Copiar enlace</button>
+        <button type="button" class="remote-btn remote-btn-secondary" id="btn-close-remote">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interfaz Control Remoto (Modo Celular: ?remote=<ID>) -->
+  <main class="remote-screen" id="remote-screen" aria-label="Control remoto de presentación">
+    <div class="remote-top">
+      <div class="remote-brand">AgroJujuy &bull; Control Remoto</div>
+      <div class="remote-conn-pill" id="remote-mobile-status">Conectando...</div>
+    </div>
+
+    <div class="remote-counter-wrap">
+      <div class="remote-counter-label">Diapositiva actual</div>
+      <div class="remote-counter-value" id="remote-slide-counter">1 / 17</div>
+    </div>
+
+    <div class="remote-controls-pad">
+      <button type="button" class="remote-touch-btn remote-touch-next" id="remote-btn-next" disabled>
+        Siguiente &#x27A1;
+      </button>
+      <button type="button" class="remote-touch-btn remote-touch-prev" id="remote-btn-prev" disabled>
+        &#x2B05; Anterior
+      </button>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const total = slides.length;
+      const params = new URLSearchParams(window.location.search);
+      const remoteTargetId = params.get('remote');
+
+      /* ==================================================================
+         MODO CONTROL REMOTO EN CELULAR (?remote=<ID>)
+         ================================================================== */
+      if (remoteTargetId) {
+        document.body.classList.add('is-remote');
+        const vpMeta = document.querySelector('meta[name="viewport"]');
+        if (vpMeta) {
+          vpMeta.setAttribute('content', 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no');
+        }
+
+        const mobileStatus = document.getElementById('remote-mobile-status');
+        const mobileCounter = document.getElementById('remote-slide-counter');
+        const remoteBtnNext = document.getElementById('remote-btn-next');
+        const remoteBtnPrev = document.getElementById('remote-btn-prev');
+        let activeConn = null;
+
+        mobileCounter.textContent = '1 / ' + total;
+
+        function setMobileStatus(text, stateClass, enabled) {
+          mobileStatus.textContent = text;
+          mobileStatus.className = 'remote-conn-pill' + (stateClass ? ' ' + stateClass : '');
+          remoteBtnNext.disabled = !enabled;
+          remoteBtnPrev.disabled = !enabled;
+        }
+
+        function sendRemoteAction(action) {
+          if (navigator.vibrate) {
+            navigator.vibrate(30);
+          }
+          if (activeConn && activeConn.open) {
+            activeConn.send({ action: action });
+          }
+        }
+
+        remoteBtnNext.addEventListener('click', function () { sendRemoteAction('next'); });
+        remoteBtnPrev.addEventListener('click', function () { sendRemoteAction('prev'); });
+
+        if (typeof Peer === 'undefined') {
+          setMobileStatus('Desconectado', 'disconnected', false);
+          return;
+        }
+
+        const clientPeer = new Peer();
+
+        clientPeer.on('open', function () {
+          setMobileStatus('Conectando...', '', false);
+          const conn = clientPeer.connect(remoteTargetId, { reliable: true });
+          activeConn = conn;
+
+          conn.on('open', function () {
+            setMobileStatus('Conectado ✅', 'connected', true);
+          });
+
+          conn.on('data', function (data) {
+            if (data && typeof data.current === 'number' && typeof data.total === 'number') {
+              mobileCounter.textContent = data.current + ' / ' + data.total;
+            }
+          });
+
+          conn.on('close', function () {
+            setMobileStatus('Desconectado', 'disconnected', false);
+          });
+
+          conn.on('error', function () {
+            setMobileStatus('Desconectado', 'disconnected', false);
+          });
+        });
+
+        clientPeer.on('disconnected', function () {
+          setMobileStatus('Desconectado', 'disconnected', false);
+        });
+
+        clientPeer.on('error', function () {
+          setMobileStatus('Desconectado', 'disconnected', false);
+        });
+
+        return;
+      }
+
+      /* ==================================================================
+         MODO PRESENTACIÓN EN PC (SIN ?remote=)
+         ================================================================== */
+      const stage = document.getElementById('deck-stage');
+      const counter = document.getElementById('slide-counter');
+      const btnPrev = document.getElementById('btn-prev');
+      const btnNext = document.getElementById('btn-next');
+      const btnRemote = document.getElementById('btn-remote');
+      const btnFs = document.getElementById('btn-fs');
+
+      const remoteModal = document.getElementById('remote-modal');
+      const remoteQrImg = document.getElementById('remote-qr-img');
+      const remotePcStatus = document.getElementById('remote-pc-status');
+      const btnCopyRemote = document.getElementById('btn-copy-remote');
+      const btnCloseRemote = document.getElementById('btn-close-remote');
+
+      let current = 0;
+      let hostPeer = null;
+      let hostUrl = '';
+      const remoteConns = new Set();
+
+      function fitStage() {
+        const vw = document.documentElement.clientWidth || window.innerWidth;
+        const vh = document.documentElement.clientHeight || window.innerHeight;
+        const scale = Math.min(vw / 1600, vh / 900);
+        stage.style.transform = 'translate(-50%, -50%) scale(' + scale + ')';
+      }
+
+      function broadcastSlideState() {
+        const payload = { current: current + 1, total: total };
+        remoteConns.forEach(function (conn) {
+          if (conn && conn.open) {
+            conn.send(payload);
+          }
+        });
+      }
+
+      function updatePcRemoteStatus() {
+        let hasOpen = false;
+        remoteConns.forEach(function (conn) {
+          if (conn && conn.open) hasOpen = true;
+        });
+
+        if (hasOpen) {
+          remotePcStatus.textContent = 'Celular conectado ✅';
+          remotePcStatus.className = 'remote-status-badge connected';
+          btnRemote.classList.add('remote-connected');
+        } else {
+          remotePcStatus.textContent = 'Esperando conexión...';
+          remotePcStatus.className = 'remote-status-badge';
+          btnRemote.classList.remove('remote-connected');
+        }
+      }
+
+      function generateShortId() {
+        return 'aj-' + Math.random().toString(36).slice(2, 8);
+      }
+
+      function initHostPeer() {
+        if (hostPeer) return;
+        if (typeof Peer === 'undefined') {
+          remotePcStatus.textContent = 'No se pudo cargar PeerJS';
+          remotePcStatus.className = 'remote-status-badge error';
+          return;
+        }
+
+        const peerId = generateShortId();
+        hostUrl = window.location.origin + window.location.pathname + '?remote=' + peerId;
+        remoteQrImg.src = 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=' + encodeURIComponent(hostUrl);
+        updatePcRemoteStatus();
+
+        hostPeer = new Peer(peerId);
+
+        hostPeer.on('open', function (id) {
+          hostUrl = window.location.origin + window.location.pathname + '?remote=' + id;
+          remoteQrImg.src = 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=' + encodeURIComponent(hostUrl);
+        });
+
+        hostPeer.on('connection', function (conn) {
+          remoteConns.add(conn);
+
+          conn.on('open', function () {
+            updatePcRemoteStatus();
+            conn.send({ current: current + 1, total: total });
+          });
+
+          conn.on('data', function (data) {
+            if (!data || !data.action) return;
+            if (data.action === 'next') {
+              goToSlide(current + 1);
+              conn.send({ current: current + 1, total: total });
+            } else if (data.action === 'prev') {
+              goToSlide(current - 1);
+              conn.send({ current: current + 1, total: total });
+            }
+          });
+
+          conn.on('close', function () {
+            remoteConns.delete(conn);
+            updatePcRemoteStatus();
+          });
+
+          conn.on('error', function () {
+            remoteConns.delete(conn);
+            updatePcRemoteStatus();
+          });
+        });
+
+        hostPeer.on('error', function (err) {
+          if (err && err.type === 'unavailable-id') {
+            hostPeer.destroy();
+            hostPeer = null;
+            initHostPeer();
+          }
+        });
+      }
+
+      function openRemoteModal() {
+        initHostPeer();
+        remoteModal.classList.add('open');
+      }
+
+      function closeRemoteModal() {
+        remoteModal.classList.remove('open');
+      }
+
+      function toggleRemoteModal() {
+        if (remoteModal.classList.contains('open')) {
+          closeRemoteModal();
+        } else {
+          openRemoteModal();
+        }
+      }
+
+      function copyRemoteLink() {
+        if (!hostUrl) return;
+        const onCopied = function () {
+          btnCopyRemote.textContent = 'Enlace copiado ✅';
+          setTimeout(function () {
+            btnCopyRemote.textContent = 'Copiar enlace';
+          }, 2000);
+        };
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(hostUrl).then(onCopied).catch(function () {
+            const tmp = document.createElement('textarea');
+            tmp.value = hostUrl;
+            document.body.appendChild(tmp);
+            tmp.select();
+            document.execCommand('copy');
+            document.body.removeChild(tmp);
+            onCopied();
+          });
+        } else {
+          const tmp = document.createElement('textarea');
+          tmp.value = hostUrl;
+          document.body.appendChild(tmp);
+          tmp.select();
+          document.execCommand('copy');
+          document.body.removeChild(tmp);
+          onCopied();
+        }
+      }
+
+      function goToSlide(index) {
+        if (index < 0 || index >= total) return;
+        slides[current].classList.remove('active');
+        current = index;
+        slides[current].classList.add('active');
+        counter.textContent = (current + 1) + ' / ' + total;
+
+        if (slides[current].dataset.dark === 'true') {
+          stage.classList.add('on-dark');
+        } else {
+          stage.classList.remove('on-dark');
+        }
+        window.location.hash = 'slide-' + (current + 1);
+        broadcastSlideState();
+      }
+
+      function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(function () {});
+        } else {
+          document.exitFullscreen().catch(function () {});
+        }
+      }
+
+      btnPrev.addEventListener('click', function () { goToSlide(current - 1); });
+      btnNext.addEventListener('click', function () { goToSlide(current + 1); });
+      btnRemote.addEventListener('click', toggleRemoteModal);
+      btnFs.addEventListener('click', toggleFullscreen);
+      btnCopyRemote.addEventListener('click', copyRemoteLink);
+      btnCloseRemote.addEventListener('click', closeRemoteModal);
+      remoteModal.addEventListener('click', function (e) {
+        if (e.target === remoteModal) closeRemoteModal();
+      });
+
+      window.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && remoteModal.classList.contains('open')) {
+          e.preventDefault();
+          closeRemoteModal();
+          return;
+        }
+        if (e.key === 'r' || e.key === 'R') {
+          e.preventDefault();
+          toggleRemoteModal();
+          return;
+        }
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') {
+          e.preventDefault();
+          goToSlide(current + 1);
+        } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp') {
+          e.preventDefault();
+          goToSlide(current - 1);
+        } else if (e.key === 'Home') {
+          e.preventDefault();
+          goToSlide(0);
+        } else if (e.key === 'End') {
+          e.preventDefault();
+          goToSlide(total - 1);
+        } else if (e.key === 'f' || e.key === 'F') {
+          e.preventDefault();
+          toggleFullscreen();
+        }
+      });
+
+      window.addEventListener('resize', fitStage);
+      fitStage();
+
+      const match = window.location.hash.match(/^#slide-(\d+)$/);
+      if (match) {
+        const idx = parseInt(match[1], 10) - 1;
+        if (idx >= 0 && idx < total) goToSlide(idx);
+      }
+    })();
+  </script>
+</body>
+</html>
